@@ -8,6 +8,7 @@
 <p>
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-5x%20Live%20%231-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE 5x #1" /></a>
+  <img src="https://img.shields.io/badge/WeChat-13266072694-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat" />
   <img src="https://img.shields.io/badge/Discord-zabr__-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" />
 </p>
 
@@ -47,5 +48,6 @@
 ### 📬 欢迎交流 (Connect)
 
 如果你也在探索 **AI Agent 调度、AI-for-Systems，或 AI 时代下的超级个体实验**，欢迎随时找我聊：
+- **微信 (WeChat)**: `13266072694`
 - **X (Twitter)**: [@Gprofessor516](https://x.com/Gprofessor516)
 - **Discord**: `zabr_`
