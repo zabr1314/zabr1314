@@ -10,7 +10,7 @@
   <a href="https://github.com/zabr1314/DualPolarMuon"><img src="https://img.shields.io/badge/DualPolarMuon-1.334B%20MoE%20%E2%88%925.15%20PPL-7C3AED?style=for-the-badge&logo=pytorch&logoColor=white" alt="DualPolarMuon" /></a>
   <a href="https://github.com/KellerJordan/modded-nanogpt/pull/429"><img src="https://img.shields.io/badge/Track%203%20PR%20%23429-2%2C275%20steps%20(n%3D16)-EA580C?style=for-the-badge&logo=github&logoColor=white" alt="Track 3 PR #429" /></a>
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-Peak%2016%2F32%20%231%20(H100%20Conv2D%20%231)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE Peak 16/32 #1" /></a>
-  <a href="https://github.com/vllm-project/vllm-ascend/pulls?q=is%3Apr+author%3Azabr1314"><img src="https://img.shields.io/badge/vLLM--Ascend%20%2B%20SGLang-6%20Open%20NPU%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="6 Open NPU PRs" /></a>
+  <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/vLLM%20%2B%20SGLang%20%2B%20FlagGems%20%2B%20CANN-8%20Open%20NPU%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="8 Open NPU PRs across 4 Ecosystems" /></a>
 </p>
 <p>
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
@@ -31,7 +31,7 @@
 在外部算力约束持续收紧的当下，我真心希望能为中国 AI 生态的长期突围添几块扎实的砖：从最底层的**国产算力与芯片生态优化**切入，向上延伸到**大语言模型预训练效率与架构创新**，并持续思考和探索 **AI 应用与下一代人机协作形态**。
 
 与其停留在空谈和口号，我选择直接把多 Agent 协作放到 **100% 客观、只认真实硅片与验证集指标** 的硬核战场里去检验，用可一键复现的代码和实卡日志说话：
-1. **国产算力底层与推理生态**（华为昇腾 910B4 / Ascend 950 `arch35`、`AscendKernelForge`、`vllm-ascend` + `SGLang` 上游 PR）；
+1. **国产算力底层与推理生态**（华为昇腾 910B4 / Ascend 950 `arch35`、`AscendKernelForge`、横跨 `vllm-ascend` + `SGLang` + 智源 `FlagGems` + 华为官方 `CANN/catlass` 8 个上游 PR）；
 2. **大模型预训练优化器与架构创新**（`DualPolarMuon` 128 场 A100 论文与开源仓、`modded-nanogpt` Track 3 冲榜）；
 3. **NVIDIA 硅片算子极限**（零手写 CUDA 拿下 GPU MODE 峰值 16/32 全球 `#1`、H100 `conv2d_v3` `#1`、L4 `8/8` 全部前二、零真机盲打 B200 峰值 `#3`）。
 
@@ -55,19 +55,21 @@
    - **Warhead #1（[`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear) V6）**：纯 ND FP16 权重不重排，**L2-Cold（>320 MB）18/18 全胜 `aclnnOut`（最高 `1.10×`）与 `FRACTAL_NZ aclnnNZ`（最高 `1.09×`）**，纯 PDL 跨核重叠净收益 `+1.7%` 至 `+10.3%`。
 2. **揭示 910B4 跨核调度架构分水岭（[`vllm-ascend` RFC `#27200`](https://github.com/vllm-project/vllm-ascend/issues/27200#issuecomment-8018385987) · [知乎深度拆解](https://zhuanlan.zhihu.com/p/2119447427690280279) · [昇腾社区连载](https://www.hiascend.com/developer/blog/details/02240233475852095131)）**：
    - 跨 `RMSNorm+Linear`（`39/39`）与 `SwiGLU+DownProj`（`36/36`），零 Epoch 双流 PDL 在 **75 / 75 组形状** 上端到端完胜单算子原生 FFTS+ `MIX_AIC_1_2`（`CrossCoreSetFlag<0x2>`），并用异构空核探针定位根因：`MIX` 虽在核内更快（`0.28–0.30 µs` 交接），但固定背负 `+4.60–7.53 µs` FFTS+ 发射税。
-3. **跨 `vllm-ascend` 与 `SGLang` 双主流推理框架的 6 个上游 NPU 算子 PR** *(均在 910B4 实卡验证，当前 Open 待 Review)*：
+3. **横跨 `vllm-ascend` + `SGLang` + 智源 `FlagGems` + 华为官方 `CANN/catlass` 四大生态的 8 个上游 NPU PR** *(均附 910B4 实卡/950 状态机验证，当前 Open 待 Review)*：
+   - **[`cann/catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)**（**华为 CANN 官方本部**）：修复 Ascend 950 MoE `GroupedMxMatmulFinalizeRoutingTla` 跨核同步死锁（[`#1610`](https://gitcode.com/cann/catlass/issues/1610)）；
+   - **[`flagos-ai/FlagGems#12946`](https://github.com/flagos-ai/FlagGems/pull/12946)**（**智源全栈国产算力库**）：Ascend `vector_norm` 优化，910B4 实卡 **22/22 全形状零回退最高 `4.12×`**（`(1024,1024)` FP16 `4.12×`、`(8192,4096)` `3.21×`、3D `(200,40999,3)` `3.03×` 且反超原生 `torch_npu` `1.61×`）；
+   - **[`sgl-project/sglang#61170`](https://github.com/sgl-project/sglang/pull/61170)**（**SGLang NPU 后端**）：KDA Prefill Q/K 零拷贝 `l2norm_fwd` 融合优化，实卡 **7/7 全胜，最高 `2.00×`**；
    - **[`vllm-project/vllm-ascend#27900`](https://github.com/vllm-project/vllm-ascend/pull/27900)**：4 算子 Softplus 数值稳定性与 `D=256/512` UB 溢出修复（**已获维护者 `@Hao-Yuan-He` 正式收录进 RFC `#27461` 官方进度表**）；
    - **[`vllm-project/vllm-ascend#28168`](https://github.com/vllm-project/vllm-ascend/pull/28168)**：`swiglu_quant` **22/22 形状全胜（`1.07×–1.88×`，零回退）** + 修复 `K > 8192`（`12288`）UB 崩溃 + 显式零缩放保护；
    - **[`vllm-project/vllm-ascend#27983`](https://github.com/vllm-project/vllm-ascend/pull/27983)**：`fused_recurrent_kda` **14/14 形状全胜（`1.77×–3.40×`）**；
    - **[`vllm-project/vllm-ascend#27982`](https://github.com/vllm-project/vllm-ascend/pull/27982)**：`fused_qkvzba_split_reshape_cat` Qwen3-GDN-10B **最高 `3.39×`** *(2 极小/奇数形状小幅回退已披露)*；
-   - **[`vllm-project/vllm-ascend#28215`](https://github.com/vllm-project/vllm-ascend/pull/28215)**：修复 RFC `#27461 §3` 批处理 `[B, H, T]` decay/beta 索引错位（覆盖 `chunk_delta_h` 及 3 个同源 FLA chunk 核）；
-   - **[`sgl-project/sglang#61170`](https://github.com/sgl-project/sglang/pull/61170)**：SGLang 昇腾 NPU 后端 KDA Prefill Q/K 零拷贝 `l2norm_fwd` 融合优化（实卡 **7/7 全胜，最高 `2.00×`**）。
+   - **[`vllm-project/vllm-ascend#28215`](https://github.com/vllm-project/vllm-ascend/pull/28215)**：修复 RFC `#27461 §3` 批处理 `[B, H, T]` decay/beta 索引错位（覆盖 `chunk_delta_h` 及 3 个同源 FLA chunk 核）。
 
 ---
 
 ### 🧠 主线二（大模型预训练与架构创新）：[`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon) & `modded-nanogpt` Track 3
 
-#### 1. [`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon) — Post-Muon 预训练输出头瓶颈、零 `eigh` 极分解前调理与反事实机制实证
+#### 1. [`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon) *(国内免墙镜像：[GitCode](https://gitcode.com/gcw_jEmkCup3/DualPolarMuon))* — Post-Muon 预训练输出头瓶颈、零 `eigh` 极分解前调理与反事实机制实证
 > **完整顶会级论文源码（Overleaf/arXiv 就绪）+ 56/56 单测通过（AST 验证零 `eigh`/零 `svd`）+ 128 场严格单卡 A100-SXM4-40GB 实验（含 68 场 CPU 诊断共 196 跑，FineWeb10B，覆盖 `154M / 432M / 1.334B (64E)` MoE 及匹配 `150M / 400M` Dense Transformer）：**
 
 - **揭示「输出头瓶颈遮蔽效应（Output-Head Bottleneck Masking）」**：标准等学习率（$\eta_{\text{head}}=\eta_{\text{muon}}$）下 `lm_head` 严重欠步进；仅将 `lm_head` 步长解耦放大至 `2.0×`（恒定 WD、零额外 FLOPs），即可直接压低 MuonClip 全架构验证损失（432M MoE `-0.0405`、154M MoE `-0.0328`、150M Dense `-0.0322`、1.334B MoE `-0.0154` 并削减 64 专家末步低载专家 `41%`）并消除 1× 强正向遮蔽交互。
