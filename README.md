@@ -9,6 +9,7 @@
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-13x%20Live%20%231%20(Peak%2015)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE 13x #1" /></a>
   <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/Ascend%20910B4%20%2F%20950-AscendKernelForge-CF0A2C?style=for-the-badge&logo=huawei&logoColor=white" alt="AscendKernelForge" /></a>
   <a href="https://github.com/vllm-project/vllm-ascend/pulls?q=is%3Apr+author%3Azabr1314"><img src="https://img.shields.io/badge/vllm--ascend-4%20Open%20Kernel%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="vllm-ascend 4 Open PRs" /></a>
+  <a href="https://github.com/sgl-project/sglang/pull/61170"><img src="https://img.shields.io/badge/SGLang%20NPU-PR%20%2361170%20(2.00x)-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="SGLang NPU PR #61170" /></a>
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/Top--2-21%2F32%20(65.6%25)-10B981?style=for-the-badge" alt="21/32 Top-2" /></a>
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
   <img src="https://img.shields.io/badge/WeChat-13266072694-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat" />
@@ -31,17 +32,19 @@
 
 > **全部基于真实华为昇腾 910B4 硅片（CANN 9.2.1 / PyTorch 2.9.0 / `torch_npu` 2.9.0 / `triton-ascend` 3.6.0 / `NPUGraph` P50）硬校验，同步对比预分配输出 `aclnnOut` 与生产级 `FRACTAL_NZ` 基线 `aclnnNZ`，零作弊、全量原始日志公开可复现：**
 
-1. **[`AscendKernelForge`](https://github.com/zabr1314/ascend-kernel-forge)** — 面向昇腾 `dav-c220`（910B/910C）与 `arch35`（Ascend 950PR/950DT）的 **硬件在环算子自动综合、硅片知识库、诊断引擎与反作弊校验框架**（`akf` CLI），已在真机上验证三大 Transformer 生产算子链：
+1. **[`AscendKernelForge`](https://github.com/zabr1314/ascend-kernel-forge)** — 面向昇腾 `dav-c220`（910B/910C）与 `arch35`（Ascend 950PR/950DT）的 **硬件在环算子自动综合、硅片知识库、诊断引擎与反作弊校验框架**（`akf` CLI），已在真机上验证四大 Transformer 生产算子链：
+   - **Warhead #4（完整 W8A8 Transformer MLP Block：`Add+RMSNorm+Quant -> GateUp QMM_NZ -> SwiGLU+Quant -> Down QMM_NZ`）**：手写 1-Pass UB 预载 `gamma` Ping-Pong Ascend C `aiv_add_rmsnorm_dynamic_quant` 正面击败华为官方融合算子 **`torch_npu.npu_add_rms_norm_dynamic_quant` 15/17 形状（最高 `1.17×`，含 DeepSeek-V3 `K=7168` `1.12×` 与 Llama-70B `K=8192` `1.11×`）**；端到端全链 W8A8 MLP 在 L2-Hot 最高 **`1.15×`（`+12.7%`）**、L2-Cold >320 MB 最高 **`1.11×`（`+10.2%`）**。
    - **Warhead #3（生产 W8A8 `SwiGLU + Dynamic INT8 Quant + FRACTAL_NZ npu_quant_matmul`）**：手写 1-Pass Ping-Pong Ascend C 算子（Bit-Exact `q_diff=0`）单算子打赢官方 2-op `aclnn` **15/16 形状（`1.29×–2.01×`）**；端到端接入华为 `FRACTAL_NZ` INT8 `npu_quant_matmul` 实现 **20/20 全胜**（L2-Hot 最高 **`1.31×` / `+24.0%`**，L2-Cold >320 MB 最高 **`1.22×` / `+17.8%`**）。
    - **Warhead #2（FP16 `SwiGLU + DownProj` 3 代真机自动演进 `Gen 0 → Gen 2`）**：单算子 2D Ping-Pong `SwiGLU` 打赢 `torch_npu.npu_swiglu` **10/10（`1.15×–1.51×`）**；端到端 L2-Hot **18/18 全胜** `aclnnOut`（最高 **`1.44×`**）与 `aclnnNZ`（最高 **`1.37×`**）；L2-Cold **16/18 胜 `aclnnOut`**（`K=4096/5120` 12/12 全胜，最高 **`1.13×`**）。
    - **Warhead #1（[`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear) V6）**：纯 ND FP16 权重不重排，**L2-Cold（>320 MB）18/18 全胜 `aclnnOut`（最高 `1.10×`）与 `FRACTAL_NZ aclnnNZ`（最高 `1.09×`）**，纯 PDL 跨核重叠净收益 `+1.7%` 至 `+10.3%`。
 2. **揭示 910B4 跨核调度架构分水岭（提交至 [`vllm-ascend` RFC `#27200`](https://github.com/vllm-project/vllm-ascend/issues/27200#issuecomment-8018385987)）**：
    - 跨 `RMSNorm+Linear`（`39/39`）与 `SwiGLU+DownProj`（`36/36`）两大算子链，零 Epoch 双流 PDL 在 **75 / 75 组形状** 上端到端完胜单算子原生 FFTS+ `MIX_AIC_1_2`（`CrossCoreSetFlag<0x2>`），并用真实异构空核探针定位根因：`MIX` 虽在核内更快（`0.28–0.30 µs` 交接），但固定背负 `+4.60–7.53 µs` FFTS+ 调度税。
-3. **4 个上游 [`vllm-project/vllm-ascend`](https://github.com/vllm-project/vllm-ascend) Triton-Ascend 算子 PR** *(当前均为 **Open**，待社区 Maintainer Review)*：
-   - **[`#28168`](https://github.com/vllm-project/vllm-ascend/pull/28168)**：`swiglu_quant` **22/22 形状全胜（`1.07×–1.88×`，零回退）** + 修复 `K > 8192`（如 `12288`）UB 崩溃 + 显式零缩放保护；
-   - **[`#27983`](https://github.com/vllm-project/vllm-ascend/pull/27983)**：`fused_recurrent_kda` **14/14 形状全胜（`1.77×–3.40×`）**；
-   - **[`#27982`](https://github.com/vllm-project/vllm-ascend/pull/27982)**：`fused_qkvzba_split_reshape_cat` Qwen3-GDN-10B **最高 `3.39×`** *(注：2 个极小/奇数形状有小幅回退 `0.92×`/`0.86×`)*；
-   - **[`#27900`](https://github.com/vllm-project/vllm-ascend/pull/27900)**：Softplus 数值稳定性与 `D=256/512` UB 溢出修复。
+3. **5 个跨双大推理框架的上游昇腾算子 PR** *(当前均为 **Open**，待社区 Maintainer Review；`vllm-ascend` 4 个 PR 的 `ci-basic` + `DCO` 均已全绿)*：
+   - **SGLang [`sgl-project/sglang#61170`](https://github.com/sgl-project/sglang/pull/61170)**：`AscendKDAAttnBackend` + `l2norm_fwd` 融合步长零拷贝 Q/K L2-Norm（消除 Kimi-K3 / GLM-5-Next Prefill 两次全张量 `.contiguous()` 拷贝 + `tl.rsqrt` + UB 感知 `BT=64`），**7/7 形状全胜（`1.15×–2.00×`，零回退）**；
+   - **vLLM-Ascend [`#28168`](https://github.com/vllm-project/vllm-ascend/pull/28168)**：`swiglu_quant` **22/22 形状全胜（`1.07×–1.88×`，零回退）** + 修复 `K > 8192`（如 `12288`）UB 崩溃 + 显式零缩放保护；
+   - **vLLM-Ascend [`#27983`](https://github.com/vllm-project/vllm-ascend/pull/27983)**：`fused_recurrent_kda` **14/14 形状全胜（`1.77×–3.40×`）**；
+   - **vLLM-Ascend [`#27982`](https://github.com/vllm-project/vllm-ascend/pull/27982)**：`fused_qkvzba_split_reshape_cat` Qwen3-GDN-10B **最高 `3.39×`** *(注：2 个极小/奇数形状有小幅回退 `0.92×`/`0.86×`)*；
+   - **vLLM-Ascend [`#27900`](https://github.com/vllm-project/vllm-ascend/pull/27900)**：Softplus 数值稳定性与 `D=256/512` UB 溢出修复。
 
 ---
 
