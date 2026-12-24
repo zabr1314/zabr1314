@@ -10,7 +10,7 @@
   <a href="https://github.com/zabr1314/DualPolarMuon"><img src="https://img.shields.io/badge/DualPolarMuon-1.334B%20MoE%20%E2%88%925.15%20PPL-7C3AED?style=for-the-badge&logo=pytorch&logoColor=white" alt="DualPolarMuon" /></a>
   <a href="https://github.com/KellerJordan/modded-nanogpt/pull/429"><img src="https://img.shields.io/badge/Track%203%20PR%20%23429-2%2C275%20steps%20(n%3D16)-EA580C?style=for-the-badge&logo=github&logoColor=white" alt="Track 3 PR #429" /></a>
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-Peak%2016%2F32%20%231%20(H100%20Conv2D%20%231)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE Peak 16/32 #1" /></a>
-  <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/vLLM%20%2B%20SGLang%20%2B%20FlagGems%20%2B%20CANN-8%20Open%20NPU%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="8 Open NPU PRs across 4 Ecosystems" /></a>
+  <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/CANN%20%2B%20FlagGems%20%2B%20vLLM%20%2B%20SGLang-10%20Open%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="10 Open PRs across 5 Ecosystems" /></a>
 </p>
 <p>
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
@@ -31,7 +31,7 @@
 在外部算力约束持续收紧的当下，我真心希望能为中国 AI 生态的长期突围添几块扎实的砖：从最底层的**国产算力与芯片生态优化**切入，向上延伸到**大语言模型预训练效率与架构创新**，并持续思考和探索 **AI 应用与下一代人机协作形态**。
 
 与其停留在空谈和口号，我选择直接把多 Agent 协作放到 **100% 客观、只认真实硅片与验证集指标** 的硬核战场里去检验，用可一键复现的代码和实卡日志说话：
-1. **国产算力底层与推理生态**（华为昇腾 910B4 / Ascend 950 `arch35`、`AscendKernelForge`、横跨 `vllm-ascend` + `SGLang` + 智源 `FlagGems` + 华为官方 `CANN/catlass` 8 个上游 PR）；
+1. **国产算力底层与跨芯片推理生态**（华为昇腾 910B4 / Ascend 950 `arch35` + 沐曦 MetaX C550 64GB、`AscendKernelForge`、横跨 `CANN (catlass + ops-transformer)` + `FlagGems` + `FlagGems-sglang` + `vllm-ascend` + `SGLang` 共 10 个上游 PR）；
 2. **大模型预训练优化器与架构创新**（`DualPolarMuon` 128 场 A100 论文与开源仓、`modded-nanogpt` Track 3 冲榜）；
 3. **NVIDIA 硅片算子极限**（零手写 CUDA 拿下 GPU MODE 峰值 16/32 全球 `#1`、H100 `conv2d_v3` `#1`、L4 `8/8` 全部前二、零真机盲打 B200 峰值 `#3`）。
 
@@ -55,9 +55,11 @@
    - **Warhead #1（[`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear) V6）**：纯 ND FP16 权重不重排，**L2-Cold（>320 MB）18/18 全胜 `aclnnOut`（最高 `1.10×`）与 `FRACTAL_NZ aclnnNZ`（最高 `1.09×`）**，纯 PDL 跨核重叠净收益 `+1.7%` 至 `+10.3%`。
 2. **揭示 910B4 跨核调度架构分水岭（[`vllm-ascend` RFC `#27200`](https://github.com/vllm-project/vllm-ascend/issues/27200#issuecomment-8018385987) · [知乎深度拆解](https://zhuanlan.zhihu.com/p/2119447427690280279) · [昇腾社区连载](https://www.hiascend.com/developer/blog/details/02240233475852095131)）**：
    - 跨 `RMSNorm+Linear`（`39/39`）与 `SwiGLU+DownProj`（`36/36`），零 Epoch 双流 PDL 在 **75 / 75 组形状** 上端到端完胜单算子原生 FFTS+ `MIX_AIC_1_2`（`CrossCoreSetFlag<0x2>`），并用异构空核探针定位根因：`MIX` 虽在核内更快（`0.28–0.30 µs` 交接），但固定背负 `+4.60–7.53 µs` FFTS+ 发射税。
-3. **横跨 `vllm-ascend` + `SGLang` + 智源 `FlagGems` + 华为官方 `CANN/catlass` 四大生态的 8 个上游 NPU PR** *(均附 910B4 实卡/950 状态机验证，当前 Open 待 Review)*：
-   - **[`cann/catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)**（**华为 CANN 官方本部**）：修复 Ascend 950 MoE `GroupedMxMatmulFinalizeRoutingTla` 跨核同步死锁（[`#1610`](https://gitcode.com/cann/catlass/issues/1610)）；
-   - **[`flagos-ai/FlagGems#12946`](https://github.com/flagos-ai/FlagGems/pull/12946)**（**智源全栈国产算力库**）：Ascend `vector_norm` 优化，910B4 实卡 **22/22 全形状零回退最高 `4.12×`**（`(1024,1024)` FP16 `4.12×`、`(8192,4096)` `3.21×`、3D `(200,40999,3)` `3.03×` 且反超原生 `torch_npu` `1.61×`）；
+3. **横跨华为 CANN + 智源 FlagGems / FlagGems-sglang（沐曦 C550）+ SGLang + vLLM-Ascend 的 10 个上游开源 PR** *(均严格按实测/CI 边界公开，当前 Open 待 Review/Merge)*：
+   - **[`cann/catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)**（**华为 CANN 官方本部 · `ci-pipeline-passed` 全绿待审**）：修复 Ascend 950 MoE `GroupedMxMatmulFinalizeRoutingTla` 跨核同步死锁（[`#1610`](https://gitcode.com/cann/catlass/issues/1610)），已进入 Committer `/lgtm` + `/approve` 审阅阶段；
+   - **[`cann/ops-transformer#20573`](https://gitcode.com/cann/ops-transformer/pull/20573)**（**华为 CANN 官方本部 · `cann-cla/yes` + CI 运行中**）：修复 `#10316`，涵盖 `arch22`/`arch35`/`arch92` 共 9 份 Host Tiling 修复与负向单元测试；
+   - **[`flagos-ai/FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514)**（**沐曦 MetaX C550 64GB 实卡首枪**）：21/21 测试全绿、修复 `D=256` 共享内存溢出崩溃，官方 comprehensive 7 题几何平均 **`20.22×`**、ABBA **`10.27×`**；
+   - **[`flagos-ai/FlagGems#12946`](https://github.com/flagos-ai/FlagGems/pull/12946)**（**智源全栈国产算力库**）：Ascend `vector_norm` 优化，910B4 实卡 **150/150 正确性全过 + 22/22 全形状零回退提速 `1.04×–4.12×`**（3D `(200,40999,3)` `3.03×` 且反超原生 `torch_npu` `1.61×`）；
    - **[`sgl-project/sglang#61170`](https://github.com/sgl-project/sglang/pull/61170)**（**SGLang NPU 后端**）：KDA Prefill Q/K 零拷贝 `l2norm_fwd` 融合优化，实卡 **7/7 全胜，最高 `2.00×`**；
    - **[`vllm-project/vllm-ascend#27900`](https://github.com/vllm-project/vllm-ascend/pull/27900)**：4 算子 Softplus 数值稳定性与 `D=256/512` UB 溢出修复（**已获维护者 `@Hao-Yuan-He` 正式收录进 RFC `#27461` 官方进度表**）；
    - **[`vllm-project/vllm-ascend#28168`](https://github.com/vllm-project/vllm-ascend/pull/28168)**：`swiglu_quant` **22/22 形状全胜（`1.07×–1.88×`，零回退）** + 修复 `K > 8192`（`12288`）UB 崩溃 + 显式零缩放保护；
