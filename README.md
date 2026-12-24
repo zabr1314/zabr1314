@@ -6,7 +6,7 @@
 *Explorer in the AI era — understanding how AI thinks and orchestrating multi-agent teams against real silicon and objective benchmarks.*
 
 <p>
-  <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/Ascend%20910B4%20%2F%20950-4%20Live%20Warheads-CF0A2C?style=for-the-badge&logo=huawei&logoColor=white" alt="AscendKernelForge" /></a>
+  <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/KernelForge%20v0.3-Ascend%20%2B%20NVIDIA%20%2B%20MetaX-CF0A2C?style=for-the-badge&logo=huawei&logoColor=white" alt="KernelForge v0.3" /></a>
   <a href="https://github.com/zabr1314/DualPolarMuon"><img src="https://img.shields.io/badge/DualPolarMuon-1.334B%20MoE%20%E2%88%925.15%20PPL-7C3AED?style=for-the-badge&logo=pytorch&logoColor=white" alt="DualPolarMuon" /></a>
   <a href="https://github.com/KellerJordan/modded-nanogpt/pull/429"><img src="https://img.shields.io/badge/Track%203%20PR%20%23429-2%2C275%20steps%20(n%3D16)-EA580C?style=for-the-badge&logo=github&logoColor=white" alt="Track 3 PR #429" /></a>
   <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-Peak%2016%2F32%20%231%20(H100%20Conv2D%20%231)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE Peak 16/32 #1" /></a>
@@ -48,7 +48,7 @@
 
 > **全部基于真实华为昇腾 910B4 硅片（CANN 9.2.1 / PyTorch 2.9.0 / `torch_npu` 2.9.0 / `triton-ascend` 3.6.0 / `NPUGraph` P50）硬校验，同步对比预分配输出 `aclnnOut`、生产级 `FRACTAL_NZ` 基线 `aclnnNZ` 及华为官方融合算子，零作弊、全量原始日志公开可复现（提供 [GitCode 国内免墙镜像](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge)）：**
 
-1. **[`AscendKernelForge`](https://github.com/zabr1314/ascend-kernel-forge)** — 面向昇腾 `dav-c220`（910B/910C）与 `arch35`（Ascend 950PR/950DT）的 **硬件在环算子自动综合、硅片知识库、诊断引擎与反作弊校验框架**（`akf` CLI），已在真机上跑通 **4 条生产级 Transformer 算子链**：
+1. **[`KernelForge v0.3` (`ascend-kernel-forge`)](https://github.com/zabr1314/ascend-kernel-forge)** — **内网离线（`airgap_strict=True`）、防作弊、多后端插件化 AI-for-Systems 算子与训练进化引擎**（`akf` CLI，统一覆盖 `ascend` 910B4/950 + `nvidia` + `ml_training` 实跑 8 种子统计检验，支持笔记本一键 `akf evolve --plugin ml_training --offline-demo` 零 Mock 复现），已在昇腾 910B4 跑通 **4 条生产级 Transformer 算子链**：
    - **Warhead #4（完整 W8A8 Transformer MLP Block）**：AI 硬件在环演进的 1-Pass UB `gamma` 预载 `aiv_add_rmsnorm_dynamic_quant` 单算子 **15/17 胜 + 1 平华为官方融合 `torch_npu.npu_add_rms_norm_dynamic_quant`**（最高 **`1.17×`**，覆盖 DeepSeek-V3 `K=7168` `1.12×` 与 Llama-3 70B `K=8192` `1.11×`）；完整端到端 W8A8 MLP Block 对比官方全融合基线 `StockFusMLP` **L2-Hot 13/15 胜（最高 `1.15×` / `+12.7%`）**、**L2-Cold >320 MB 11/15 胜（`4096×4096` 5/5 全胜最高 `1.11×`）**。
    - **Warhead #3（生产 W8A8 `SwiGLU + Dynamic INT8 Quant + FRACTAL_NZ npu_quant_matmul`）**：Bit-Exact `q_diff=0`，单算子打赢官方 2-op `aclnn` **15/16（`1.29×–2.01×`）**；端到端直连华为 `FRACTAL_NZ` INT8 `npu_quant_matmul` 实现 **20/20 全胜**（L2-Hot 最高 **`1.31×` / `+24.0%`**，L2-Cold >320 MB 最高 **`1.22×` / `+17.8%`**）。
    - **Warhead #2（FP16 `SwiGLU + DownProj` 3 代真机自动演进 `Gen 0 → Gen 2`）**：单算子 2D Ping-Pong `SwiGLU` 打赢 `torch_npu.npu_swiglu` **10/10（`1.15×–1.51×`）**；端到端 L2-Hot **18/18 全胜** `aclnnOut`（最高 **`1.44×`**）与 `aclnnNZ`（最高 **`1.37×`**）；L2-Cold **16/18 胜 `aclnnOut`**（`K=4096/5120` 12/12 全胜，最高 **`1.13×`**）。
