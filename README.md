@@ -2,8 +2,8 @@
 
 # Hi, I'm Relax (`zabr1314`) 👋
 
-### AI 时代探索者 · 高阶认知调度者 · 硬件在环自动演进实践者
-*Explorer in the AI era — breaking the double lock of human priors × AI context inertia through multi-agent red-blue teaming, pluggable silicon knowledge bases, and strict anti-cheat real-hardware verification loops.*
+### AI 时代探索者 · 多 Agent 协作调度实践者 · 从零切入硬核底层
+*Explorer in the AI era — understanding how AI thinks and orchestrating multi-agent teams against real silicon and objective benchmarks.*
 
 <p>
   <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/Ascend%20910B4%20%2F%20950-4%20Live%20Warheads-CF0A2C?style=for-the-badge&logo=huawei&logoColor=white" alt="AscendKernelForge" /></a>
@@ -26,12 +26,21 @@
 
 ### 💡 我在做什么，以及为什么从零开始
 
-我并非传统底层科班或手工汇编老炮，而是专注于 **「多 AI 红蓝对抗调度 + 硬件/数学知识库抽象 + 严格防作弊真机验证闭环」**。我深信一件事：**AI 时代绝大多数人仍被「人类固有思维 × AI 上下文惯性」的双重死锁困住；只要用严格的客观物理指标与反作弊门禁把 AI 闭环钉死在真实硅片上，小个体也能在硬核底层与前沿预训练战场撕开缺口。**
+我并不是传统科班出身的底层手写工程师，我真正擅长的，是**怎么去深度理解 AI、怎么去用 AI——把多个 Agent 编排调度成一支有分工、会交叉核验、直连真实硬件持续迭代的协作军团**。
 
-因此我直接切入 **100% 客观、只认真实硬件与验证集指标** 的三条硬核主线：
+在外部算力约束持续收紧的当下，我真心希望能为中国 AI 生态的长期突围添几块扎实的砖：从最底层的**国产算力与芯片生态优化**切入，向上延伸到**大语言模型预训练效率与架构创新**，并持续思考和探索 **AI 应用与下一代人机协作形态**。
+
+与其停留在空谈和口号，我选择直接把多 Agent 协作放到 **100% 客观、只认真实硅片与验证集指标** 的硬核战场里去检验，用可一键复现的代码和实卡日志说话：
 1. **国产算力底层与推理生态**（华为昇腾 910B4 / Ascend 950 `arch35`、`AscendKernelForge`、`vllm-ascend` + `SGLang` 上游 PR）；
 2. **大模型预训练优化器与架构创新**（`DualPolarMuon` 128 场 A100 论文与开源仓、`modded-nanogpt` Track 3 冲榜）；
 3. **NVIDIA 硅片算子极限**（零手写 CUDA 拿下 GPU MODE 峰值 16/32 全球 `#1`、H100 `conv2d_v3` `#1`、L4 `8/8` 全部前二、零真机盲打 B200 峰值 `#3`）。
+
+#### 🎯 开放协作与资源对接（Open to Collaborate）
+我的长板是用深度 AI 理解与多 Agent 协作调度做极速 0→1 突破；为了让这套范式真正落地到国产算力与大模型一线，非常欢迎以下 4 类伙伴交流合作：
+- **下一代国产真机测试算力**：昇腾 910C / 950（`arch35`）、多卡超节点，或其他国产 GPU（海光 / 沐曦 / 寒武纪 / 摩尔线程等）远程测试环境 —— 同步反哺公开基准、上游开源 PR 与底层算子提速；
+- **一线生产级性能瓶颈（POC 共建）**：大模型厂商、智算中心或推理云团队线上真实卡脖子的 W8A8 / FP8 / MoE / 线性注意力热路径；
+- **强互补的底层工程与产业伙伴**：有芯片原厂编译器、AI Infra 大集群稳定性或 B 端交付经验、且认同「用多 Agent 协作加速国产算力软件栈演进」的工程师 / 潜在联创；
+- **开源社区与硬科技早期生态**：`vllm-ascend` / `SGLang` / `CANN SIG` / `FlagGems` 异步深度共建，以及关注 AI Infra 的早期孵化器与同行交流。
 
 ---
 
