@@ -57,7 +57,7 @@
    - 跨 `RMSNorm+Linear`（`39/39`）与 `SwiGLU+DownProj`（`36/36`），零 Epoch 双流 PDL 在 **75 / 75 组形状** 上端到端完胜单算子原生 FFTS+ `MIX_AIC_1_2`（`CrossCoreSetFlag<0x2>`），并用异构空核探针定位根因：`MIX` 虽在核内更快（`0.28–0.30 µs` 交接），但固定背负 `+4.60–7.53 µs` FFTS+ 发射税。
 3. **横跨华为 CANN + 智源 FlagGems / FlagGems-sglang（沐曦 C550）+ SGLang + vLLM-Ascend 的 10 个上游开源 PR** *(均严格按实测/CI 边界公开，当前 Open 待 Review/Merge)*：
    - **[`cann/catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)**（**华为 CANN 官方本部 · `ci-pipeline-passed` 全绿待审**）：修复 Ascend 950 MoE `GroupedMxMatmulFinalizeRoutingTla` 跨核同步死锁（[`#1610`](https://gitcode.com/cann/catlass/issues/1610)），已进入 Committer `/lgtm` + `/approve` 审阅阶段；
-   - **[`cann/ops-transformer#20573`](https://gitcode.com/cann/ops-transformer/pull/20573)**（**华为 CANN 官方本部 · `cann-cla/yes` + CI 运行中**）：修复 `#10316`，涵盖 `arch22`/`arch35`/`arch92` 共 9 份 Host Tiling 修复与负向单元测试；
+   - **[`cann/ops-transformer#20573`](https://gitcode.com/cann/ops-transformer/pull/20573)**（**华为 CANN 官方本部 · `ci-pipeline-passed` 47 项全绿待审**）：修复 `#10316`，涵盖 `arch22`/`arch35`/`arch92` 共 9 份 Host Tiling 修复与负向单元测试（`api-check-pass` + `cann-cla/yes`）；
    - **[`flagos-ai/FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514)**（**沐曦 MetaX C550 64GB 实卡首枪**）：21/21 测试全绿、修复 `D=256` 共享内存溢出崩溃，官方 comprehensive 7 题几何平均 **`20.22×`**、ABBA **`10.27×`**；
    - **[`flagos-ai/FlagGems#12946`](https://github.com/flagos-ai/FlagGems/pull/12946)**（**智源全栈国产算力库**）：Ascend `vector_norm` 优化，910B4 实卡 **150/150 正确性全过 + 22/22 全形状零回退提速 `1.04×–4.12×`**（3D `(200,40999,3)` `3.03×` 且反超原生 `torch_npu` `1.61×`）；
    - **[`sgl-project/sglang#61170`](https://github.com/sgl-project/sglang/pull/61170)**（**SGLang NPU 后端**）：KDA Prefill Q/K 零拷贝 `l2norm_fwd` 融合优化，实卡 **7/7 全胜，最高 `2.00×`**；
