@@ -9,7 +9,7 @@
   <a href="https://github.com/zabr1314/ascend-kernel-forge"><img src="https://img.shields.io/badge/Ascend%20910B4%20%2F%20950-4%20Live%20Warheads-CF0A2C?style=for-the-badge&logo=huawei&logoColor=white" alt="AscendKernelForge" /></a>
   <a href="https://github.com/zabr1314/DualPolarMuon"><img src="https://img.shields.io/badge/DualPolarMuon-1.334B%20MoE%20%E2%88%925.15%20PPL-7C3AED?style=for-the-badge&logo=pytorch&logoColor=white" alt="DualPolarMuon" /></a>
   <a href="https://github.com/KellerJordan/modded-nanogpt/pull/429"><img src="https://img.shields.io/badge/Track%203%20PR%20%23429-2%2C275%20steps%20(n%3D16)-EA580C?style=for-the-badge&logo=github&logoColor=white" alt="Track 3 PR #429" /></a>
-  <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-13x%20Live%20%231%20(Peak%2015)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE 13x #1" /></a>
+  <a href="https://github.com/zabr1314/gpumode-ai-kernels"><img src="https://img.shields.io/badge/GPU%20MODE-Peak%2016%2F32%20%231%20(H100%20Conv2D%20%231)-FFD700?style=for-the-badge&logo=nvidia&logoColor=black" alt="GPU MODE Peak 16/32 #1" /></a>
   <a href="https://github.com/vllm-project/vllm-ascend/pulls?q=is%3Apr+author%3Azabr1314"><img src="https://img.shields.io/badge/vLLM--Ascend%20%2B%20SGLang-6%20Open%20NPU%20PRs-2563EB?style=for-the-badge&logo=github&logoColor=white" alt="6 Open NPU PRs" /></a>
 </p>
 <p>
@@ -31,7 +31,7 @@
 因此我直接切入 **100% 客观、只认真实硬件与验证集指标** 的三条硬核主线：
 1. **国产算力底层与推理生态**（华为昇腾 910B4 / Ascend 950 `arch35`、`AscendKernelForge`、`vllm-ascend` + `SGLang` 上游 PR）；
 2. **大模型预训练优化器与架构创新**（`DualPolarMuon` 128 场 A100 论文与开源仓、`modded-nanogpt` Track 3 冲榜）；
-3. **NVIDIA 硅片算子极限**（零手写 CUDA 拿下 GPU MODE 13/32 全球 `#1`、零真机盲打 B200 `#3`）。
+3. **NVIDIA 硅片算子极限**（零手写 CUDA 拿下 GPU MODE 峰值 16/32 全球 `#1`、H100 `conv2d_v3` `#1`、L4 `8/8` 全部前二、零真机盲打 B200 峰值 `#3`）。
 
 ---
 
@@ -84,22 +84,22 @@
 
 ### 🏆 主线三（NVIDIA 硅片前线）：[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)（GPU MODE PMPP v3 · 账号 `zabr_`）
 
-> **零手写底层 CUDA，纯靠多 AI 红蓝对抗 + 真实硅片反馈闭环，在 [gpumode.com](https://www.gpumode.com/) 8 算子 × 4 卡（A100 / H100 / L4 / B200）32 榜全通过 6/6 公私集硬校验：**
-> - 🥇 **13 / 32 全球第一**（峰值 15 / 32）· **21 / 32 全球前二（65.6%）** · **23 / 32 全球前三（71.9%）**
-> - ⚡ **H100 全员无短板**：**8 / 8 全部全球前三、7 / 8 全球前二**，其中 4 个非第一榜单全部咬在 **1 微秒以内**贴脸第一（`grayscale` 仅差 `0.235 μs` / `0.02%`）
-> - 🎯 **零本地真机盲打 B200（Blackwell 旗舰）**：手里没有一张本地 B200，纯盲写直方图照样杀进 **全球第 3**，距榜首 `Nebius Applied AI Team` 仅差 **32 纳秒（`0.032 μs`）**
+> **零手写底层 CUDA，纯靠多 AI 红蓝对抗 + 真实硅片反馈闭环，在 [gpumode.com](https://www.gpumode.com/) 8 算子 × 4 卡（A100 / H100 / L4 / B200）32 榜全通过 6/6 公私集硬校验（核验至 `2026-12-20 07:27 UTC`）：**
+> - 🥇 **峰值 16 / 32 全球第一（50.0%）**（`2026-12-20` 实时 11 项 `#1`）· **17 / 32 全球前二** · **非 B200 24 榜 22 / 24 全球前三（91.7%）**
+> - ⚡ **H100 & A100 世界纪录突破**：2026-12-19/20 战役凭原生 G8 + `1×4` 宽块 + `MATCH.ANY` 并行调度器将 **H100 `conv2d_v3`** 一刀暴砍 `-1.99 ms`（`-31.3%`）至 **`4,374.155 μs` 强夺 H100 世界第一**，将 **A100 `histogram_v3`** 砸穿 **`15.811 μs` 全球第一**，并实现 **L4 6/8 第一 & 8/8 全部前二**
+> - 🎯 **零本地真机盲打 B200（Blackwell 旗舰）**：手里没有一张本地 B200，纯盲打 8 榜全上榜，直方图曾杀进 **全球第 3（距榜首仅差 `32 ns`）**、`sort_v3` / `histogram_v3` 双双稳居 `#4`
 
-| 底层算子 | A100 | H100 | L4 | B200 *(零本地真机盲打)* |
+| 底层算子 | NVIDIA A100 | NVIDIA H100 | NVIDIA L4 | NVIDIA B200 *(零本地真机盲打)* |
 |---|---|---|---|---|
-| **`sort_v3`** | 🥇 **#1** (`1,942.2 μs`) | 🥇 **#1** (`901.5 μs`) | 🥇 **#1** (`5,438.1 μs`) | #5 (`752.4 μs`) |
-| **`histogram_v3`** | 🥇 **#1** (`18.06 μs`) | 🥇 **#1** (`11.74 μs`) | 🥇 **#1** (`62.46 μs`) | 🥉 **#3** (`10.25 μs`, 差 32 ns) |
-| **`prefixsum_v3`** | 🥇 **#1** (`1,269.2 μs`) | 🥇 **#1** (`718.1 μs`) | 🥈 **#2** (`8,895.5 μs`) | #6 (`319.6 μs`) |
-| **`matmul_v3`** | 🥇 **#1** (`651.4 μs`) | 🥈 **#2** (`215.0 μs`, 差 0.37%) | 🥇 **#1** (`2,252.7 μs`) | #7 (`98.5 μs`) |
-| **`vectoradd_v3`** | 🥇 **#1** (`895.3 μs`) | 🥈 **#2** (`529.8 μs`, 差 0.06%) | 🥈 **#2** (`6,534.1 μs`) | #12 (`234.5 μs`) |
-| **`conv2d_v3`** | 🥇 **#1** (`2,040.6 μs`) | 🥈 **#2** (`15,634 μs`) | #4 (`131.7 ms`) | #6 (`13,445 μs`) |
-| **`vectorsum_v3`** | #4 (`135.1 μs`) | 🥉 **#3** (`81.21 μs`, 差 0.86%) | 🥇 **#1** (`856.1 μs`) | #12 (`41.02 μs`) |
-| **`grayscale_v3`** | 🥈 **#2** (`2,369.3 μs`, 差 0.42%) | 🥈 **#2** (`1,379.9 μs`, 差 0.02%) | 🥈 **#2** (`16,495 μs`) | #8 (`596.1 μs`, 差 1.36%) |
-| **汇总** | **6 第一 / 7 前二** | **3 第一 / 7 前二 / 8 全前三** | **4 第一 / 7 前二** | **1 前三 / 6 前八 / 8 全上榜** |
+| **`conv2d_v3`** | 🥈 **#2** (`1,614.507 μs`) | 🥇 **#1** (`4,374.155 μs`, **领先 109.1 μs**) | 🥇 **#1** (`50,234.031 μs`, **领先 2.21 ms**) | #9 (`12,834.867 μs`) |
+| **`sort_v3`** | 🥇 **#1** (`1,530.583 μs`, **领先 383.2 μs**) | 🥉 **#3** (`825.582 μs`) | 🥇 **#1** (`5,351.424 μs`, **领先 21.1 μs**) | #4 (`619.443 μs`) |
+| **`histogram_v3`** | 🥇 **#1** (`15.811 μs`, **领先 0.133 μs**) | 🥉 **#3** (`11.715 μs`) | 🥇 **#1** (`62.464 μs`, **领先 1.05 μs**) | #4 (`10.235 μs`) |
+| **`prefixsum_v3`** | 🥇 **#1** (`1,269.187 μs`, **领先 34.5 μs**) | 🥉 **#3** (`716.981 μs`) | 🥇 **#1** (`8,408.747 μs`, **领先 194.6 μs**) | #6 (`319.613 μs`) |
+| **`vectoradd_v3`** | 🥇 **#1** (`894.293 μs`, **领先 0.43 μs**) | 🥉 **#3** (`529.333 μs`, **新 PB**) | 🥇 **#1** (`6,258.688 μs`, **领先 41.5 μs**) | #10 (`232.218 μs`) |
+| **`vectorsum_v3`** | 🥈 **#2** (`129.229 μs`, **新 PB**) | 🥈 **#2** (`75.899 μs`, **新 PB**, 差 `0.94 μs`) | 🥇 **#1** (`856.064 μs`, **领先 3.86 μs**) | #13 (`41.023 μs`) |
+| **`matmul_v3`** | #4 (`626.688 μs`) | #5 (`214.836 μs`) | 🥈 **#2** (`2,179.755 μs`) | #9 (`98.506 μs`) |
+| **`grayscale_v3`** | 🥈 **#2** (`2,369.280 μs`, 差 `9.98 μs`) | 🥉 **#3** (`1,378.496 μs`) | 🥈 **#2** (`16,222.549 μs`, 差 `0.04%`) | #9 (`596.064 μs`) |
+| **汇总** | **4 第一 / 7 前二** | **1 第一 / 2 前二 / 7 前三** | **6 第一 / 8 全前二** | **8 全上榜（2 项 `#4`）** |
 
 | `sort_v3` — H100 / A100 / L4 三卡全 `#1` | `histogram_v3` — H100 / A100 / L4 三卡全 `#1` |
 |---|---|
