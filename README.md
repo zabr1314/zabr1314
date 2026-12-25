@@ -16,7 +16,7 @@
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-000000?style=for-the-badge&logo=x&logoColor=white" alt="X" /></a>
   <a href="https://zhuanlan.zhihu.com/p/2119447427690280279"><img src="https://img.shields.io/badge/Zhihu-910B4%20Deep%20Dive-0066FF?style=for-the-badge&logo=zhihu&logoColor=white" alt="Zhihu" /></a>
   <a href="https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge"><img src="https://img.shields.io/badge/GitCode-%E5%9B%BD%E5%86%85%E5%85%8D%E5%A2%99%E9%95%9C%E5%83%8F-E11D48?style=for-the-badge&logo=git&logoColor=white" alt="GitCode Mirror" /></a>
-  <img src="https://img.shields.io/badge/WeChat-13266072694-07C160?style=for-the-badge&logo=wechat&logoColor=white" alt="WeChat" />
+  <a href="mailto:yulin@yuyuanaigc.com"><img src="https://img.shields.io/badge/Email-yulin%40yuyuanaigc.com-2563EB?style=for-the-badge&logo=maildotru&logoColor=white" alt="Email" /></a>
   <img src="https://img.shields.io/badge/Discord-zabr__-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" />
 </p>
 
@@ -108,7 +108,7 @@
 
 ### 📬 欢迎交流 (Connect)
 
-- **微信 (WeChat)**: `13266072694`
+- **Email**: `yulin@yuyuanaigc.com`
 - **知乎 (Zhihu)**: [910B4 深度实测专栏](https://zhuanlan.zhihu.com/p/2119447427690280279)
 - **掘金 / CSDN**: [稀土掘金（首页推荐）](https://juejin.cn/post/7722692404391198771) · [CSDN（93 分高质量）](https://blog.csdn.net/zabr1314/article/details/173002209)
 - **GitCode（国内免墙）**: [gcw_jEmkCup3/ascend-kernel-forge](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge) · [gcw_jEmkCup3/openkda-multi-backend](https://gitcode.com/gcw_jEmkCup3/openkda-multi-backend) · [gcw_jEmkCup3/DualPolarMuon](https://gitcode.com/gcw_jEmkCup3/DualPolarMuon)
