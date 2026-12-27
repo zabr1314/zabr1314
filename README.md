@@ -65,3 +65,7 @@
 - **技术笔记**: [知乎（910C 零算力预检器与 DeepSeek-V4 MoE 实测）](https://zhuanlan.zhihu.com/p/2120176480944649683) · [知乎（20 类评测作弊与防作弊实践）](https://zhuanlan.zhihu.com/p/2119811998036801241) · [知乎（MLIR 与 vLLM 实录）](https://zhuanlan.zhihu.com/p/2119774839657517746) · [稀土掘金](https://juejin.cn/post/7722848380545531923)
 - **GitCode（国内镜像）**: [ascend-kernel-forge](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge) · [DualPolarMuon](https://gitcode.com/gcw_jEmkCup3/DualPolarMuon) · [openkda-multi-backend](https://gitcode.com/gcw_jEmkCup3/openkda-multi-backend)
 - **X / Discord**: [@Gprofessor516](https://x.com/Gprofessor516) · `zabr_`
+
+<p>
+  <img src="./assets/wechat_qr.png" width="180" alt="WeChat QR - Relieved__Nostalgia" />
+</p>
