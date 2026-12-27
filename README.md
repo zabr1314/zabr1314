@@ -53,7 +53,7 @@
 
 | [`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon) · 跨架构预训练实测（154M–1.334B MoE & 150M–400M Dense） | [`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels) · GPU MODE `sort_v3`（Dec 15 峰值快照） |
 |---|---|
-| <img src="https://raw.githubusercontent.com/zabr1314/DualPolarMuon/main/assets/fig1_head_bottleneck_and_scaling.png" width="420" /> | <img src="https://raw.githubusercontent.com/zabr1314/gpumode-ai-kernels/main/assets/dec15/01_sort_rank1_h100_a100_l4.png" width="420" /> |
+| <img src="./assets/fig1_head_bottleneck_and_scaling.png" width="420" /> | <img src="./assets/01_sort_rank1_h100_a100_l4.png" width="420" /> |
 
 ---
 
