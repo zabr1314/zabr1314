@@ -4,6 +4,7 @@
 
 <p>
   <a href="mailto:yulin@yuyuanaigc.com"><img src="https://img.shields.io/badge/Email-yulin%40yuyuanaigc.com-334155?style=flat-square&logo=maildotru&logoColor=white" alt="Email" /></a>
+  <a href="#链接--links"><img src="https://img.shields.io/badge/WeChat-Relieved____Nostalgia-07C160?style=flat-square&logo=wechat&logoColor=white" alt="WeChat" /></a>
   <a href="https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge"><img src="https://img.shields.io/badge/GitCode-Mirrors-475569?style=flat-square&logo=git&logoColor=white" alt="GitCode" /></a>
   <a href="https://zhuanlan.zhihu.com/p/2120176480944649683"><img src="https://img.shields.io/badge/Zhihu-Tech%20Notes-0F62FE?style=flat-square&logo=zhihu&logoColor=white" alt="Zhihu" /></a>
   <a href="https://x.com/Gprofessor516"><img src="https://img.shields.io/badge/X-@Gprofessor516-1E293B?style=flat-square&logo=x&logoColor=white" alt="X" /></a>
@@ -60,6 +61,7 @@
 ### 链接 · Links
 
 - **Email**: `yulin@yuyuanaigc.com`
+- **WeChat**: `Relieved__Nostalgia`（添加请备注来意）
 - **技术笔记**: [知乎（910C 零算力预检器与 DeepSeek-V4 MoE 实测）](https://zhuanlan.zhihu.com/p/2120176480944649683) · [知乎（20 类评测作弊与防作弊实践）](https://zhuanlan.zhihu.com/p/2119811998036801241) · [知乎（MLIR 与 vLLM 实录）](https://zhuanlan.zhihu.com/p/2119774839657517746) · [稀土掘金](https://juejin.cn/post/7722848380545531923)
 - **GitCode（国内镜像）**: [ascend-kernel-forge](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge) · [DualPolarMuon](https://gitcode.com/gcw_jEmkCup3/DualPolarMuon) · [openkda-multi-backend](https://gitcode.com/gcw_jEmkCup3/openkda-multi-backend)
 - **X / Discord**: [@Gprofessor516](https://x.com/Gprofessor516) · `zabr_`
