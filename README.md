@@ -11,7 +11,7 @@
 - **[`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)**：昇腾 910C 上 Qwen3.5-9B 的 5 个自研底层核与双图 `ACLGraph` 投机解码实现（权重 `6.90 GiB`），12 题均值 `150.9 tok/s`、数学峰 `196.4 tok/s`、16K 长文 `165.3 tok/s`（较官方 CANN 量化 `1.89×`，较原生 BF16 `3.00×`）。配套开源纯标准 ModelSlim AscendV1 量化权重（[ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [Hugging Face](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend)，体积 `17.98 → 11.92 GiB`，单流 `+41.6%`、`B=32` `379.5 tok/s`、`PPL 8.7173`）。
 - **[`ascend-kernel-forge`](https://github.com/zabr1314/ascend-kernel-forge)**（`v1.0.0`）：昇腾 910C Triton AST 静态预检器（`akf lint-triton`）、18 条编译器源码检查与 `python -I` 隔离防作弊评测套件（20 类评测作弊 `20/20` 拦截、0 误报；910C 冷 L2 ABBA 实测自主迭代净加速 `1.4407×`、`0` 误差）；配套 910B4 双流研究仓 [`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear)（跨双算子链 `75/75` 胜原生 MIX）。
 - **[`openkda-multi-backend`](https://github.com/zabr1314/openkda-multi-backend)**：面向 AMD ROCm（MI308X `1,956.6 GB/s`）与沐曦 C550 的跨后端 KDA 线性注意力算子与冷缓存评测集。
-- **[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)**：GPU MODE PMPP v3 公开赛（H100 / A100 / B200 / L4）CUDA 算子与原始榜单截图归档，公私集 `32/32` 全通过、峰值 `16/32` 榜首（含 H100 `conv2d_v3` 与 A100 `histogram_v3`）。
+- **[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)**：GPU MODE PMPP v3 公开赛 CUDA 算子源码、调试笔记与四代卡（H100 / A100 / B200 / L4）未裁剪榜单原图归档。
 
 ---
 
@@ -61,8 +61,10 @@
 
 #### 竞赛与预训练实验
 
+- **GPU MODE PMPP v3 全球公开赛**：横跨英伟达 H100 / A100 / B200 / L4 四代 GPU，8 道底层 CUDA 算子题公私集 `32/32` 全通过、峰值 `16/32` 榜首（含 H100 `conv2d_v3` 与 A100 `histogram_v3`），原始榜单截图与源码归档于 [`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)。
 - **华为昇腾 S10 算子挑战赛**：5/5 题 Ascend C 算子全部通过 50/50 隐藏测例，总分 `392+`（全国前 40）。
-- **预训练优化器实验**：[`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon)（128 组 A100 实验，1.334B MoE PPL 降 `5.15`、400M Dense 降 `6.45`，`F.grouped_mm` 提速 `1.94×–2.82×`）与 [`modded-nanogpt#429`](https://github.com/KellerJordan/modded-nanogpt/pull/429)（Track 3 上 16 组 H100 随机种子 `2,275` 步达标，较基线少 `415` 步，`p = 0.00374`）。
+- **预训练优化器研究（[`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon)）**：基于 128 组 A100 实验，提出 3 行 `PreSNR` 与常数显存零 `eigh` `EMA-VocabMuon`，1.334B MoE PPL 降 `5.15`、400M Dense 降 `6.45`，`F.grouped_mm` 提速 `1.94×–2.82×`。
+- **开源预训练竞速（[`modded-nanogpt#429`](https://github.com/KellerJordan/modded-nanogpt/pull/429)）**：Track 3 上 16 组 H100 随机种子跑出 `2,275` 步达标（`val_ema = 3.2789 < 3.28`，`p = 0.00374`，较基线少 `415` 步）。
 
 ---
 
