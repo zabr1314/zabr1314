@@ -4,7 +4,7 @@
 
 #### 工作方式（AI-Native 底层系统范式）
 
-我并非传统手写汇编出身，正式切入国产算力与大模型底层 Infra 仅 **7 天**（`2026-12-23` 起）。以下全部跨架构真机成果与 **30 笔一线主仓合入**（含华为 Ascend 950PR 真机验证合入、Meta PyTorch、智源沐曦 C550 10× 核、H200 TileFoundry 5/5），均由个人搭建并调度的 **多 AI Agent 协同编排 + 结构化硬件约束库 + 独立红队与 Cold-L2 防作弊真机闭环** 产出——用 AI 时代的工程范式，将原本大团队数月的底层排雷与新模型跨芯适配周期压缩至天级。
+我并非传统手写汇编出身，正式切入国产算力与大模型底层 Infra 仅 **7 天**（`2026-12-23` 起）。以下全部跨架构真机成果与 **31 笔一线主仓合入**（含华为 Ascend 950PR / 950DT 双代真机验证合入、Meta PyTorch、智源沐曦 C550 10× 核、H200 TileFoundry 5/5），均由个人搭建并调度的 **多 AI Agent 协同编排 + 结构化硬件约束库 + 独立红队与 Cold-L2 防作弊真机闭环** 产出——用 AI 时代的工程范式，将原本大团队数月的底层排雷与新模型跨芯适配周期压缩至天级。
 
 #### 核心实战：国产新模型 × 国产算力卡端到端推理优化
 
@@ -29,13 +29,13 @@
 
 ---
 
-#### 上游开源贡献（`30` 笔已合入）
+#### 上游开源贡献（`31` 笔已合入）
 
 - **`tile-ai`（18 笔已合入）**
   - [`TileFoundry`](https://github.com/tile-ai/TileFoundry/pulls?q=author%3Azabr1314+is%3Amerged)（5 笔，`#439` / `#440` / `#445` / `#449` / `#469`）：修复 CuTe 规约误编译、CTA 共享内存 32× 越界、TMA 张量映射静默填零、`ops::copy` swizzle 组合布局偏移与 `StoragePlan.view` 运行时组合视图 lowering，均经维护者在 H200 真机复现验证后合入。
   - [`TileOPs`](https://github.com/tile-ai/TileOPs/pulls?q=author%3Azabr1314+is%3Amerged)（13 笔，`#3486`–`#3538`）：覆盖 FP8 注意力、online softmax、logsumexp 规约、采样及 NPU `msprof` 性能分析修复。
-- **华为 `CANN` & `Ascend`（4 笔已合入，23 笔评审中）**
-  - 已合入：[`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)（昇腾 C++ GEMM 模板库 MoE 跨核同步前 tile 追踪竞态，经华为工程师在真实 Ascend 950PR 逐字节验证合入）、[`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397)（加固 `torch_delegate` AOT runner 卸载生命周期）、[`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691)（`aclnnQuantizedBatchNorm` 混合类型校验修复）、[`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)（910B4 裸机运行与性能手册）。
+- **华为 `CANN` & `Ascend`（5 笔已合入，23 笔评审中）**
+  - 已合入：[`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)（昇腾 C++ GEMM 模板库 MoE 跨核同步前 tile 追踪竞态，经华为工程师在真实 Ascend 950PR 逐字节验证合入）、[`ops-cv#4097`](https://gitcode.com/cann/ops-cv/pull/4097)（Arch35 SIMT `col2im` 64 位索引溢出修复，经真实 Ascend 950DT + CANN 9.3.0 实测清零大张量错读并全过 45 UT / 70 ST 合入）、[`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397)（加固 `torch_delegate` AOT runner 卸载生命周期）、[`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691)（`aclnnQuantizedBatchNorm` 混合类型校验修复）、[`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)（910B4 裸机运行与性能手册）。
   - 重点在途（CI 全绿 / 维护者检视中）：`8× 昇腾 910B3`（老版 CANN 9.0 + `64 MiB /dev/shm`）跑通 220B W4A8 MoE `Hy4.1-flash`（GSM8K `12/12` 零截断、`DP2×TP4` 128 并发稳态 `1,279.7 tok/s`）双仓方案 [`cann-recipes-infer#1615`](https://gitcode.com/cann/cann-recipes-infer/pull/1615) 与 [`cann-recipes-docs#178`](https://gitcode.com/cann/cann-recipes-docs/pull/178)；编译器与图模式修复 [`AscendNPU-IR#6538`](https://gitcode.com/Ascend/AscendNPU-IR/pull/6538)、[`torchair#4390`](https://gitcode.com/Ascend/torchair/pull/4390) / [`#4391`](https://gitcode.com/Ascend/torchair/pull/4391)、[`pytorch#52547`](https://gitcode.com/Ascend/pytorch/pull/52547)；通过新一代 Ascend 950PR 硬件 CI 的 [`triton-ascend-kernels#934`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/934)（6 合 1 GDN Decode）与 [`#935`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/935)（`Sinkhorn-20 mHC` `330 → 1` 核，回路提速 `14.81×`）。
 - **智源 `FlagOS`（4 笔已合入）**
   - [`FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514) / [`#515`](https://github.com/flagos-ai/FlagGems-sglang/pull/515)：针对沐曦 C550 绕开 64KB 片上缓存溢出重写双核心注意力核，实测核心档较上游通用版提速 `10.27×`（较原生参考均 `20.22×`、峰 `42.47×`）与 `3.12×`（官方基准 `1.59× → 5.37×`）。
@@ -50,13 +50,13 @@
   - [`triton-ascend#4053–#4066`](https://github.com/triton-lang/triton-ascend/pull/4053)（4 笔 C++/MLIR Lowering Pass 修复，通过 A3/950 硬件集成 CI）；[`sglang#61529`](https://github.com/sgl-project/sglang/pull/61529)（910C MoE 融合核，冷 L2 decode 均 `10.47×` 峰 `15.96×`）；[`sglang#62154`](https://github.com/sgl-project/sglang/pull/62154) + [`vllm-ascend#28827`](https://github.com/vllm-project/vllm-ascend/pull/28827) / [`#28842`](https://github.com/vllm-project/vllm-ascend/pull/28842)（`Inkling-2` 昇腾端到端适配，在线 W8A8 省显存 `22.75 GiB`）。
 
 <details>
-<summary>全部 111 笔公开上游 PR 索引（30 笔已合入 / 81 笔评审中）</summary>
+<summary>全部 112 笔公开上游 PR 索引（31 笔已合入 / 81 笔评审中）</summary>
 
 - **`tile-ai`（18 笔已合入 / 7 笔评审中）**：
   - **MERGED**: [`TileFoundry#439`](https://github.com/tile-ai/TileFoundry/pull/439), [`#440`](https://github.com/tile-ai/TileFoundry/pull/440), [`#445`](https://github.com/tile-ai/TileFoundry/pull/445), [`#449`](https://github.com/tile-ai/TileFoundry/pull/449), [`#469`](https://github.com/tile-ai/TileFoundry/pull/469), [`TileOPs#3486`](https://github.com/tile-ai/TileOPs/pull/3486), [`#3488`](https://github.com/tile-ai/TileOPs/pull/3488), [`#3490`](https://github.com/tile-ai/TileOPs/pull/3490), [`#3494`](https://github.com/tile-ai/TileOPs/pull/3494), [`#3497`](https://github.com/tile-ai/TileOPs/pull/3497), [`#3498`](https://github.com/tile-ai/TileOPs/pull/3498), [`#3505`](https://github.com/tile-ai/TileOPs/pull/3505), [`#3512`](https://github.com/tile-ai/TileOPs/pull/3512), [`#3514`](https://github.com/tile-ai/TileOPs/pull/3514), [`#3516`](https://github.com/tile-ai/TileOPs/pull/3516), [`#3517`](https://github.com/tile-ai/TileOPs/pull/3517), [`#3519`](https://github.com/tile-ai/TileOPs/pull/3519), [`#3538`](https://github.com/tile-ai/TileOPs/pull/3538)
   - **OPEN**: [`tilelang#5428`](https://github.com/tile-ai/tilelang/pull/5428), [`#5429`](https://github.com/tile-ai/tilelang/pull/5429), [`tilelang-ascend#2111`](https://github.com/tile-ai/tilelang-ascend/pull/2111), [`#2112`](https://github.com/tile-ai/tilelang-ascend/pull/2112), [`#2114`](https://github.com/tile-ai/tilelang-ascend/pull/2114), [`tilelang-metax#166`](https://github.com/tile-ai/tilelang-metax/pull/166), [`#167`](https://github.com/tile-ai/tilelang-metax/pull/167)
-- **华为 `CANN` & `Ascend`（4 笔已合入 / 23 笔评审中）**：
-  - **MERGED**: [`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481), [`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397), [`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691), [`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)
+- **华为 `CANN` & `Ascend`（5 笔已合入 / 23 笔评审中）**：
+  - **MERGED**: [`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481), [`ops-cv#4097`](https://gitcode.com/cann/ops-cv/pull/4097), [`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397), [`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691), [`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)
   - **OPEN**: [`AscendNPU-IR#6538`](https://gitcode.com/Ascend/AscendNPU-IR/pull/6538), [`triton-ascend-kernels#934`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/934), [`#935`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/935), [`pytorch#52547`](https://gitcode.com/Ascend/pytorch/pull/52547), [`torchair#4390`](https://gitcode.com/Ascend/torchair/pull/4390), [`#4391`](https://gitcode.com/Ascend/torchair/pull/4391), [`msprobe#1349`](https://gitcode.com/Ascend/msprobe/pull/1349), [`ops-nn#21626`](https://gitcode.com/cann/ops-nn/pull/21626), [`#21728`](https://gitcode.com/cann/ops-nn/pull/21728), [`#21739`](https://gitcode.com/cann/ops-nn/pull/21739), [`ops-transformer#20573`](https://gitcode.com/cann/ops-transformer/pull/20573), [`#20649`](https://gitcode.com/cann/ops-transformer/pull/20649), [`#20678`](https://gitcode.com/cann/ops-transformer/pull/20678), [`#20684`](https://gitcode.com/cann/ops-transformer/pull/20684), [`ge#7202`](https://gitcode.com/cann/ge/pull/7202), [`atb#2588`](https://gitcode.com/cann/ascend-transformer-boost/pull/2588), [`cann-bench#738`](https://gitcode.com/cann/cann-bench/pull/738), [`cannbot-skills#2268`](https://gitcode.com/cann/cannbot-skills/pull/2268), [`cannbot#756`](https://gitcode.com/cann/cannbot/pull/756), [`cannbot-knowledge#423`](https://gitcode.com/cann/cannbot-knowledge/pull/423), [`cann-recipes-train#495`](https://gitcode.com/cann/cann-recipes-train/pull/495), [`cann-recipes-infer#1615`](https://gitcode.com/cann/cann-recipes-infer/pull/1615), [`cann-recipes-docs#178`](https://gitcode.com/cann/cann-recipes-docs/pull/178)
 - **智源 `FlagOS`（4 笔已合入 / 11 笔评审中）**：
   - **MERGED**: [`FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514), [`#515`](https://github.com/flagos-ai/FlagGems-sglang/pull/515), [`FlagMega#42`](https://github.com/flagos-ai/FlagMega/pull/42), [`#43`](https://github.com/flagos-ai/FlagMega/pull/43)
