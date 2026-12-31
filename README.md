@@ -1,17 +1,21 @@
 ### 洪玉麟（`zabr1314`）
 
-现居深圳，AI 系统与底层算力基础设施创业中。专注非 CUDA 异构加速器（华为昇腾、沐曦、AMD ROCm）上的底层算子、推理引擎、编译器排障与冷缓存防作弊评测工具链。
+**深圳铸核科技（KernelForge）创始人**，现居深圳。致力于以 **AI-Native 多智能体工程范式**，攻克国产芯片（华为昇腾、沐曦等）的底层算子、编译器与大模型推理瓶颈，正面应对算力封锁。
+
+> **关于工作方式**：我并非传统手写 C++/CUDA 工程师出身——以下国产卡底层算子、推理引擎、编译器缺陷定位与 `32` 笔顶流开源合入，均是在极短时间内通过自建的多智能体编排与真硅片冷缓存 / 硬件计数器防作弊闭环（Harness Engineering）驱动产出。
 
 ---
 
 #### 开源代表作
 
-- **[`ascend-kernel-forge`](https://github.com/zabr1314/ascend-kernel-forge)**：昇腾 NPU Triton AST 静态预检器、编译器源码检查规则与 `python -I` 隔离冷 L2 评测套件（内置 `20/20` 防评测作弊测试用例）。
-- **[`npu-truth`](https://github.com/zabr1314/npu-truth)**：零外部依赖的昇腾 / 沐曦 / ROCm 推理诊断 CLI，覆盖容器 `/dev/shm` 与核数拓扑预检、SSE 压测 `prefix_cache_hits == 0` 审计，以及昇腾 `msprof` 通信统计去重。
-- **[`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)**：面向华为昇腾 910C 的独立 `W4A8C8` 推理与投机解码实现（单卡完成 `16K / 100K` `10/10` 精确 NIAH 召回，长上下文持续推至 `327K` 恒定显存）。
-- **[`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)**：昇腾 910C 上 `Qwen3.5-9B` 的自研底层算子与双图 `ACLGraph` 投机解码实现（实测较官方 CANN `W4A16_G128_NZ` 提速 `1.89×`），配套开源标准 ModelSlim 量化权重（[ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [Hugging Face](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend)）。
-- **[`openkda-multi-backend`](https://github.com/zabr1314/openkda-multi-backend)**：面向 AMD ROCm 与沐曦 C550 的跨后端 KDA 线性注意力算子与冷缓存评测集。
-- **[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)**：GPU MODE PMPP v3 公开赛 CUDA 算子源码、验证脚本与四代 GPU 架构实验笔记。
+- **底层算子、推理与冷缓存验证工具链**
+  - [`ascend-kernel-forge`](https://github.com/zabr1314/ascend-kernel-forge)：昇腾 NPU Triton AST 静态预检器、编译器源码检查规则与 `python -I` 隔离冷 L2 评测套件（内置 `20/20` 防评测作弊测试用例）。
+  - [`npu-truth`](https://github.com/zabr1314/npu-truth)：零外部依赖的昇腾 / 沐曦 / ROCm 推理诊断 CLI，覆盖容器 `/dev/shm` 与核数拓扑预检、SSE 压测 `prefix_cache_hits == 0` 审计，以及昇腾 `msprof` 通信统计去重。
+  - [`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)：面向华为昇腾 910C 的独立 `W4A8C8` 推理与投机解码实现（单卡完成 `16K / 100K` `10/10` 精确 NIAH 召回，长上下文持续推至 `327K` 恒定显存）。
+  - [`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)：昇腾 910C 上 `Qwen3.5-9B` 的自研底层算子与双图 `ACLGraph` 投机解码实现（实测较官方 CANN `W4A16_G128_NZ` 提速 `1.89×`），配套开源标准 ModelSlim 量化权重（[ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [Hugging Face](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend)）。
+  - [`openkda-multi-backend`](https://github.com/zabr1314/openkda-multi-backend) · [`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)：面向 AMD ROCm / 沐曦 C550 的 KDA 线性注意力算子冷缓存评测集，以及 GPU MODE PMPP v3 公开赛 CUDA 算子与架构验证笔记。
+- **多智能体与 Harness Engineering 方法论底座**
+  - [`Hermes-Engineering-ai-agent-`](https://github.com/zabr1314/Hermes-Engineering-ai-agent-) · [`Syntropy`](https://github.com/zabr1314/Syntropy)：围绕 Harness Engineering、上下文工程与多智能体协同编排的系统化实践沉淀。
 
 ---
 
@@ -24,14 +28,14 @@
   - [`QwenLM/FlashQLA#76`](https://github.com/QwenLM/FlashQLA/pull/76)：多卡上下文并行边界脏状态污染修复（`33/33` 单测通过）。
 - **编译器 Lowering、运行时正确性与工程边界修复（26 笔已合入）**
   - [`tile-ai/TileFoundry`](https://github.com/tile-ai/TileFoundry/pulls?q=author%3Azabr1314+is%3Amerged)（5 笔，H200 真机复现合入：CuTe 规约、CTA 共享内存越界、TMA 步长、swizzle 布局与组合视图 lowering）、[`tile-ai/TileOPs`](https://github.com/tile-ai/TileOPs/pulls?q=author%3Azabr1314+is%3Amerged)（13 笔）、[`pytorch/torchtitan#7019`](https://github.com/pytorch/torchtitan/pull/7019) / [`#7020`](https://github.com/pytorch/torchtitan/pull/7020)、[`FlagMega#42`](https://github.com/flagos-ai/FlagMega/pull/42) / [`#43`](https://github.com/flagos-ai/FlagMega/pull/43)、华为 `CANN`（3 笔）及 [`verl#9526`](https://github.com/verl-project/verl/pull/9526)。
-- **代表性社区复现与在途验证**
+- **代表性社区复现与编译器缺陷报告**
   - [`ROCm/aiter#10266`](https://github.com/ROCm/aiter/pull/10266)：FlashKDA 数值漂移修复，经 AMD 工程师在真实 `MI325X` 独立复测将 512K 链式误差从 `10.9%` 降至 `0.24%`。
-  - [`Ascend/AscendNPU-IR#1503`](https://gitcode.com/Ascend/AscendNPU-IR/issues/1503)：自动化模糊测试捕获并最小化至 9 行的 `bishengir-compile` 段错误复现报告。
+  - [`Ascend/AscendNPU-IR#1503`](https://gitcode.com/Ascend/AscendNPU-IR/issues/1503) · [`#1505`](https://gitcode.com/Ascend/AscendNPU-IR/issues/1505) · [`triton-lang/triton-ascend#4184`](https://github.com/triton-lang/triton-ascend/issues/4184)：`bishengir-compile` 段错误（`[32, 32]` 纯 Triton 独立最小复现）、`DecomposeOperation.cpp:76` 源码级定位 `dav-c220 EZ9999` 及 32B 对齐缺陷报告。
 
 ---
 
 #### 评测原则与联系
 
 - **评测纪律**：公开与内部基准一律坚持冷 L2 冲刷、同拓扑/同并发对照、硬件计数器复核（`0 AI_CPU`）及独立复现脚本，明确区分单算子、拓扑调整与整网端到端收益边界。
-- **技术交流与算力共建**：欢迎芯片原厂、智算平台与大模型系统团队围绕真实生产负载验证、算力共建与底层系统技术直接交流。
+- **合作与交流**：专注国产异构算力的整机推理结果交付、真实生产负载联合验证与算力共建，欢迎芯片原厂、智算平台、大模型团队及同行直接联系。
 - 微信：`Relieved__Nostalgia` · X：[@Gprofessor516](https://x.com/Gprofessor516) · [知乎](https://zhuanlan.zhihu.com/p/2120897335303722016) · [GitCode](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge)
