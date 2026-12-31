@@ -67,7 +67,7 @@
 #### 03 · 国产芯片极限推理：单卡装大模型、老卡跑出新卡速度
 
 <p align="center">
-  <img src="assets/domestic_chip_inference_overview.png" alt="国产芯片极限推理实测总览" width="100%" />
+  <img src="assets/domestic_chip_inference_v2.png" alt="国产芯片极限推理实测总览" width="100%" />
 </p>
 
 - **榨干单卡显存与吞吐**：在 64 GB 沐曦 C550 单卡上塞进原版需要 105 GB 的 Qwen4-35B，16 路并发纯解码 **`480.8 tok/s`**（含首字端到端 **`285.3 tok/s`**），立省一半硬件；在单卡昇腾 910C 上自研双开源引擎 [`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)（`3,222.5 tok/s`）与 [`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)（`196.4 tok/s`，配套发布 [ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [Hugging Face](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend) 量化权重），并同步跑通 `SenseNova-Loop-9B` 与 `Inkling-2-Mini`。
