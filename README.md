@@ -1,98 +1,84 @@
-<div align="center">
+### 洪玉麟（`zabr1314`）
 
-# 洪玉麟 · `zabr1314`
+现居深圳，AI 系统方向创业中。主要做大模型推理与训练优化、底层算子与编译器排障，覆盖华为昇腾、沐曦、AMD ROCm 与英伟达 GPU。
 
-**AI-Native 全栈探索者**  
-*以人类直觉 + 多智能体协同，打穿大模型训练、芯片底层算子与整机推理的边界*
+#### 工作方式（AI-Native 底层系统范式）
 
-<p>
-  <a href="mailto:yulin@yuyuanaigc.com">yulin@yuyuanaigc.com</a> &nbsp;·&nbsp;
-  微信 <code>Relieved__Nostalgia</code> &nbsp;·&nbsp;
-  <a href="https://x.com/Gprofessor516">X @Gprofessor516</a> &nbsp;·&nbsp;
-  <a href="https://zhuanlan.zhihu.com/p/2120897335303722016">知乎</a> &nbsp;·&nbsp;
-  <a href="https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge">GitCode</a>
-</p>
+我并非传统手写汇编出身，自 `2026-12-23` 正式切入国产算力与大模型底层 Infra。以下跨架构真机成果、开源模型/数据与 **33 笔一线主仓合入**（含 DeepSeek `3FS`、Meta `PyTorch`、华为 `Ascend 950PR / 950DT` 双代真机验证合入、智源沐曦 `C550` 10× 核、`TileFoundry` H200 5/5、`FLA` 52× 核），均由个人搭建并调度的 **多 AI Agent 协同编排 + 结构化硬件约束库 + 独立红队与 Cold-L2 防作弊真机闭环** 产出——用 AI 时代的工程范式，将底层排雷、裸金属算子编写与跨芯适配周期压缩至天级。
 
-</div>
+#### 核心实战：国产新模型 × 国产算力卡端到端优化
 
----
+以下均为真机冷缓存（`384 MiB` Cold-L2）与硬件计数器（`msprof`）复核实测：
 
-### 我的理念
+- **单卡 `1× 华为昇腾 910C (60.86 GiB)` × `Qwen4-35B-A3B` 1M（`1,048,576` token）长上下文实测**：`19/19` 官方权重 + `2/2` DFlash2 逐位 SHA-256 锁死；1M 三独立深度（10% / 50% / 90%）`3/3` 精确捞针、`30/30` 层 QSA Top-512 满分命中（6 层在 26 万块里排 `#0`）、HBM `0.0000 GiB` 零漂移、`msprof` `11,960` 次算子 **`0 AI_CPU`**；主测英文无损纯 AR `16K 56.82 / 100K 49.66 / 1M 40.61 tok/s`（`M4.1-MoE` 整模实测 `16K +21.2%` / `1M +16.3%`；仅 `100K code` DFlash2 达 `114.72 tok/s` `96/96` 逐位无损）。独立单层裸金属 `M4-Indexer v3.0` 微基准（`s_q=2048, k=512`，真冷 L2，`0 AI_CPU`，尚未接入 1M 端到端）：512K bf16 `11.255 ms/L`（较 PyTorch/CANN `aclnnMatmul+aclnnSort` 组合 `107.2×`、较自研 Triton `7.72×`），1M `19.158 ms/L`。
+- **单卡 `1× 华为昇腾 910C` 裸金属预训练优化器（[`PolarNPU-Ascend`](https://github.com/zabr1314/PolarNPU-Ascend)，MIT 开源）**：片上融合 `PreSNR + Nesterov + NS_5 + WD` 与 `480`-slice 满波 3D MoE 打包，将 `1.334B/64E` 单步 `~12,130` 次 Eager ACL 核压至 `9` 次 `MIX_AIC` Cube 发射，`35/35` 采集组 `740,349` 算子行 **`0 AI_CPU`**；`400m_dense` `MuonClip` 达 **`140.2 TF/s`**（`DualPolar F_2x` `127.7 TF/s`，较未融合快 `3.19×`）；真实 `FineWeb10B` 6/6 预训练（`150m_moe`, `seed=42`, `500` 步）`DualPolar F_2x` `10/10` 检查点第一（`val_loss 4.9082`），达标墙钟快于 `AdamW` **`3.638×`**、快于未融合/融合 `MuonClip (1.0x)` **`1.281× / 1.250×`**，优化器状态显存直省 `-32.9%`（`1b_moe` 省 `-45.9%`）；已提交上游 RFC [`Ascend/MindSpeed#447`](https://gitcode.com/Ascend/MindSpeed/issues/447)。
+- **存量 `8× 华为昇腾 910B3` × 腾讯 220B `Hy4.1-Flash`（免升级 `CANN 9.0` + `64 MiB /dev/shm`）**：同机 `C=128` 端到端吞吐 **`2.96×–3.26×`**、`128K` Prefill **`3.58×`**；`128K` 常规上下文下 JSON / Math 单副本 4 卡达 `128.77 / 101.30 tok/s`，反超公开 `8×910B2` 标杆 **`+14.5% / +11.6%`**（Code 与 4 卡 910B2 持平），数学推理实测零截断。
+- **单卡 `1× 沐曦 C550 (64 GB)` × 阿里 `Qwen4-35B-A3B`（原版 BF16 需 `105 GiB` 爆单卡）**：单卡压至 **`19.80–19.99 GiB`** 稳跑（立省 50% 硬件成本），单流 `64.58 tok/s`（代码 `MTP-K3` `95.92 tok/s` `128/128` 比特一致）、真异构并发 `B=16` CUDAGraph Decode `480.83` / E2E `285.31 tok/s`、`128K` Prefill `680.2 tok/s`（`25.93 GiB` 重复文本系统压测）。
 
-我不是传统意义上逐行手写底层代码的工程师。我相信在 AI 时代，真正的壁垒不再是单点手写有多深，而是**你有多懂 AI 的能力边界，并能把它组织成一支高纪律的工程团队**。
-
-我以自研的本机 3D 多智能体工作室 **「开工岛」**（内部闭源）为底座，把多个前沿模型编排成固定分工、互相挑刺的协作流水线：我负责**选真问题、定架构、凭直觉识别 AI 何时在敷衍**，所有结果一律交给**真芯片实测和客观验证指标**当唯一裁判，绝不自嗨。
-
-我横跨大模型训练、推理引擎、四大芯片底层算子与顶流开源主线，并不是精力分散——我想用真实战绩证明 **AI 时代一个人的全栈上限**，并把这套能力直接打在最硬的骨头上：**正面应对算力封锁，从芯片最底层一直打通到上层大模型，把国产算力的真实效能一点点打出来。**
+> **算力边界说明**：上述全部跨芯成果均在**极度受限的社区免费碎片卡时与单机/单卡环境**下完成（尚未获得 Ascend 950 或大规模多机集群真卡权限）；欢迎掌握 Ascend 950 或多卡国产集群的芯片原厂、智算平台与大模型团队直接开放测试算力合作验真。
 
 ---
 
-### 全栈一览
+#### 开源项目、模型与数据集
 
-| 阵地 | 攻克什么问题 | 核心战绩与直达链接 |
-|---|---|---|
-| **多智能体底座与评测**<br><sub>AI-Native 工程系统</sub> | 把多模型编排成高纪律工程团队，并堵死底层性能评测里的一切虚假提速 | · 自研本机 3D 多智能体协同工作室 **「开工岛」**（内部闭源），驱动以下全部跨领域产出<br>· [`ascend-kernel-forge`](https://github.com/zabr1314/ascend-kernel-forge)：昇腾代码静态预检 + 隔离防作弊评测台（20 类评测作弊全拦截）<br>· [`npu-truth`](https://github.com/zabr1314/npu-truth)：零依赖多芯片部署排雷与性能审计 CLI |
-| **大语言模型训练**<br><sub>预训练优化器 · 训练框架</sub> | 不靠硬堆算力，从优化器算法与底层精度切入，压低训练损失、砍掉多余步数 | · [`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon)：128 场 A100 实测，1.3B MoE / 400M Dense 困惑度大降 **`5.15` / `6.45`**，训练提速最高 **`2.82×`**<br>· `modded-nanogpt` Track 3：H100 跑出 **`2,275` 步**（[`#429`](https://github.com/KellerJordan/modded-nanogpt/pull/429)，比官方纪录少 **`415` 步**；前序 [`#425`](https://github.com/KellerJordan/modded-nanogpt/pull/425) `2,300` 步）<br>· 向 Meta [`PyTorch TorchTitan`](https://github.com/pytorch/torchtitan/pull/7019)（2 笔）、字节 [`verl`](https://github.com/verl-project/verl/pull/9526) 与阿里 [`QwenLM`](https://github.com/QwenLM/FlashQLA/pull/76) 主线合入核心修复 |
-| **四大芯片底层算子**<br><sub>英伟达 · 昇腾 · 沐曦 · AMD</sub> | 贴着不同芯片的硬件物理极限重写底层算子，打破跨架构性能壁垒 | · 英伟达 **GPU MODE**：横跨四代 GPU，**峰值 `16/32` 全球榜首**（[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)）<br>· 华为昇腾：**S10 大赛 `400.28` 分 · 全国 `#31`**；910C 核心 MoE 算子达官方库 **`6.40×`**（35B 整网 **`+16.5%`**）；910B4 双流调度 **`75/75`** 胜官方方案（[`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear)）<br>· 沐曦 & AMD：沐曦 C550 注意力核提速 **`10.27×`**；AMD `MI325X` 长文数值误差大降 **`45×`**（[`openkda-multi-backend`](https://github.com/zabr1314/openkda-multi-backend)） |
-| **国产芯片推理引擎**<br><sub>单卡极限 · 老卡救活</sub> | 把最新旗舰大模型塞进受限国产卡，把并发吞吐和单流速度压榨到极致 | · **单卡昇腾 910C**：`Qwen4-35B` 高并发纯解码 **`3,222.5 tok/s`** / 投机解码峰 **`153.8 tok/s`**（[`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)）；`Qwen3.5-9B` 峰 **`196.4 tok/s`**，快过官方量化 **`1.89×`**（[`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)）；`SenseNova-Loop-9B` **`2.3×–3.2×`**、`Inkling-2-Mini` 省显存 **`22.75 GB`**<br>· **存量 8×昇腾 910B3**：不升老底座，220B 大模型 **4 卡** JSON/数学单流反超公开 8 卡标杆 **`+14.5% / +11.6%`**，同配置高并发 **`2.00×`**，多副本稳态 **`1,317 tok/s`**<br>· **单卡沐曦 C550（64 GB）**：将 105 GB 爆卡 35B 压进单卡（~20 GB），16 路并发纯解码 **`480.8 tok/s`**（含首字端到端 **`285.3 tok/s`**） |
-| **顶流开源基础设施**<br><sub>存储 · 框架 · 新芯 · 编译器</sub> | 直接给头部大模型与国产芯片核心主仓排雷、补性能短板、打通新一代硬件 | · 累计 **`33` 笔主线合入**：覆盖 **DeepSeek [`3FS`](https://github.com/deepseek-ai/3FS/pull/554)**、**华为 `CANN`**（含新一代 Ascend 950 双代真机合入 [`catlass`](https://gitcode.com/cann/catlass/pull/2481) / [`ops-cv`](https://gitcode.com/cann/ops-cv/pull/4097)）、**`tile-ai`**（18 笔）、**智源 `FlagOS`**（4 笔）、**`fla-org`**（融合核实测 **`52×–81×`**）等<br>· 向昇腾编译器主线提交多项底层崩溃与硬件异常的独立源码级复现 |
+- **[`PolarNPU-Ascend`](https://github.com/zabr1314/PolarNPU-Ascend)**（MIT）：华为昇腾 `910B / 910C` 裸金属 Ascend C `BF16` Cube + `40-AIV` 融合优化器后端（`DualPolarMuon` / `MuonClip`，`0 eigh/svd`，`0 AI_CPU`），附 1 分钟无卡 CPU 离线复现套件与完整 910C JSON 原始收据（配套 [HF 数据集 `zabr/PolarNPU-Ascend-910C-Benchmarks`](https://huggingface.co/datasets/zabr/PolarNPU-Ascend-910C-Benchmarks) 及上游算法仓 [`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon)）。
+- **开源昇腾量化模型 `Qwen3.5-9B-W8A8-Dynamic-Ascend`**（[Hugging Face（52+ 下载）](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [魔搭 ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend)）：100% 纯标准 ModelSlim `AscendV1` 量化权重（176 核心层 GDN 保护，零 Hook，完整保留视觉塔与 MTP），体积 `17.98 → 11.92 GiB`，单流 `+41.6%`、`B=32` `379.5 tok/s`、`PPL 8.7173`；配套 910C 双图投机仓 [`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)（12 题均速 `150.9` / 峰 `196.4 tok/s`，胜官方 CANN 量化 `1.89×`）。
+- **[`npu-truth`](https://github.com/zabr1314/npu-truth)**（`v0.1.0`，纯 Python 标准库零依赖）：面向昇腾、沐曦与 ROCm 大模型推理的 5 秒诊断 CLI（`env` / `plan` / `serve-audit` / `prof` / `gauntlet`），拦截容器 `/dev/shm`、OOM、前缀缓存注水、失效 `no_think` 与 `msprof` `AIV` 通信双算（`43.93% → 28.10%`）。
+- **[`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)**（`v2.0`，零 `transformers` 依赖）：华为昇腾 910C W4A8C8 推理与投机解码引擎，双 Die 零通信 `DP=2, B=256` 纯 Decode `3,222.5 tok/s`（`TPOT 79.32 ms`），单流 `DFlash2` 均速 `115.0` / 峰 `153.8 tok/s`。
+- **[`ascend-kernel-forge`](https://github.com/zabr1314/ascend-kernel-forge)**（`v1.0.0`）：昇腾 910C Triton AST 静态预检器（`akf lint-triton`）与 `python -I` 隔离防作弊评测套件（20/20 拦截作弊、0 误报）；配套 910B4 双流研究仓 [`ascend-pdl-rmsnorm-linear`](https://github.com/zabr1314/ascend-pdl-rmsnorm-linear)。
+- **[`openkda-multi-backend`](https://github.com/zabr1314/openkda-multi-backend)** & **[`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)**：跨 AMD ROCm（`MI308X 1,179.9 GB/s`，`rocprofv3` 严格审计）/ 沐曦 C550 的 KDA 线性注意力评测集，以及 GPU MODE PMPP v3 四代卡（H100/A100/B200/L4）CUDA 算子归档。
 
 ---
 
-### 核心拆解
+#### 上游开源贡献（`33` 笔已合入）
 
-#### 01 · 大模型预训练：算法机理 + 步数极限
-
-- **定位并打穿输出头瓶颈（[`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon)）**：通过 128 场 A100 控制变量实验与精确反事实探针，发现新一代优化器 Muon 在标准训练设置下存在严重的输出头欠步进问题；提出无需昂贵矩阵分解的双极前调理方案，在 1.3B MoE 与 400M Dense 模型上均取得大幅收益，并顺手揪出导致底层矩阵乘法退化的隐蔽精度坑，将训练吞吐最高拉升 **`2.82×`**。
-- **冲击开源预训练步数纪录（`modded-nanogpt`）**：在公开基准 Track 3 上，经过多代二阶优化与调度迭代，从 [`#425`](https://github.com/KellerJordan/modded-nanogpt/pull/425)（`2,300` 步）推进至 [`#429`](https://github.com/KellerJordan/modded-nanogpt/pull/429)（16 组 H100 随机种子稳定 **`2,275` 步**达标，较官方纪录少跑 **`415` 步**，收尾阶段提速 **`21.8%`**）。
+- **`tile-ai`（18 笔已合入）**
+  - [`TileFoundry`](https://github.com/tile-ai/TileFoundry/pulls?q=author%3Azabr1314+is%3Amerged)（5 笔，`#439` / `#440` / `#445` / `#449` / `#469`）：修复 CuTe 规约误编译、CTA 共享内存 32× 越界、TMA 静默填零、`ops::copy` swizzle 偏移与 `StoragePlan.view` lowering，均经维护者在 H200 真机复验合入。
+  - [`TileOPs`](https://github.com/tile-ai/TileOPs/pulls?q=author%3Azabr1314+is%3Amerged)（13 笔，`#3486`–`#3538`）：覆盖 FP8 注意力、online softmax、logsumexp、采样及 NPU `msprof` 修复。
+- **华为 `CANN` & `Ascend`（5 笔已合入，重点 RFC 与多笔 CI 全绿在途）**
+  - 已合入：[`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481)（真实 Ascend 950PR 逐字节验通）、[`ops-cv#4097`](https://gitcode.com/cann/ops-cv/pull/4097)（真实 Ascend 950DT + CANN 9.3.0 实测 45 UT / 70 ST 全过）、[`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397)、[`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691)、[`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)。
+  - 重点 RFC 与在途：[`Ascend/MindSpeed#447`](https://gitcode.com/Ascend/MindSpeed/issues/447)（昇腾 910B/910C 融合 Muon / DualPolarMuon 后端 RFC）、`Hy4.1-flash` `8×910B3` 双仓 [`cann-recipes-infer#1615`](https://gitcode.com/cann/cann-recipes-infer/pull/1615) & [`cann-recipes-docs#178`](https://gitcode.com/cann/cann-recipes-docs/pull/178)、[`torchair#4390`](https://gitcode.com/Ascend/torchair/pull/4390) / [`#4391`](https://gitcode.com/Ascend/torchair/pull/4391)、[`triton-ascend-kernels#934`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/934) / [`#935`](https://gitcode.com/Ascend/triton-ascend-kernels/pull/935)（950PR 硬件 CI 全绿）与 4 支昇腾编译器 P0 缺陷修复。
+- **智源 `FlagOS`（4 笔已合入）**
+  - [`FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514) / [`#515`](https://github.com/flagos-ai/FlagGems-sglang/pull/515)（沐曦 C550 双核心注意力核提速 `10.27×` 与 `3.12×`）；[`FlagMega#42`](https://github.com/flagos-ai/FlagMega/pull/42) / [`#43`](https://github.com/flagos-ai/FlagMega/pull/43)；在途 [`FlagGems#12946`](https://github.com/flagos-ai/FlagGems/pull/12946)（910C 实测 `2.50×` 几何均值）。
+- **`DeepSeek` / Meta `PyTorch` / `FLA` / 阿里通义 `QwenLM` / 字节 `verl`（6 笔已合入）**
+  - [`deepseek-ai/3FS#554`](https://github.com/deepseek-ai/3FS/pull/554)（由 `@SF-Zhou` 审核合入 `vnext`）。
+  - [`pytorch/torchtitan#7019`](https://github.com/pytorch/torchtitan/pull/7019) / [`#7020`](https://github.com/pytorch/torchtitan/pull/7020)（RL 队列关闭排空与纯文本 Qwen3.5 权重适配修复）。
+  - [`fla-org/flash-linear-attention#2365`](https://github.com/fla-org/flash-linear-attention/pull/2365)（910C 线性注意力反向核实测提速 `52.6×–81.9×`、峰值显存降 `67%`，A2/A5 硬件 CI 全绿合入）。
+  - [`QwenLM/FlashQLA#76`](https://github.com/QwenLM/FlashQLA/pull/76)（多卡上下文并行边界脏数据修复，`33/33` 全绿）与 [`verl#9526`](https://github.com/verl-project/verl/pull/9526)（昇腾分布式权重引擎注册修复）。
+- **其他已获真机验证 / 双批准的重点在途工作**
+  - [`ROCm/aiter#10266`](https://github.com/ROCm/aiter/pull/10266)（AMD 工程师在真实 `MI325X` 独立复测降错 `45.4×`、`89 passed`）；[`Mooncake#7070`](https://github.com/kvcache-ai/Mooncake/pull/7070)（`13/13` 重载 CI 全绿双批准）；[`verl#9743`](https://github.com/verl-project/verl/pull/9743) + [`vllm-ascend#29683`](https://github.com/vllm-project/vllm-ascend/issues/29683) / [`#29684`](https://github.com/vllm-project/vllm-ascend/pull/29684)（昇腾 GRPO 长尾投机与路由后置低批量 MoE 钩子）。
 
 <details>
-<summary>展开查看：DualPolarMuon 跨架构实测图（154M–1.334B MoE & 150M–400M Dense）</summary>
+<summary>全部 33 笔已合入主线 PR 快速索引</summary>
 
-| 跨架构实测总览 | Dense vs MoE 收益放大 |
-|---|---|
-| <img src="https://raw.githubusercontent.com/zabr1314/DualPolarMuon/main/assets/fig1_head_bottleneck_and_scaling.png" width="420" /> | <img src="https://raw.githubusercontent.com/zabr1314/DualPolarMuon/main/assets/fig4_dense_vs_moe_and_pareto.png" width="420" /> |
+- **`tile-ai`（18）**：[`TileFoundry#439`](https://github.com/tile-ai/TileFoundry/pull/439), [`#440`](https://github.com/tile-ai/TileFoundry/pull/440), [`#445`](https://github.com/tile-ai/TileFoundry/pull/445), [`#449`](https://github.com/tile-ai/TileFoundry/pull/449), [`#469`](https://github.com/tile-ai/TileFoundry/pull/469), [`TileOPs#3486`](https://github.com/tile-ai/TileOPs/pull/3486), [`#3488`](https://github.com/tile-ai/TileOPs/pull/3488), [`#3490`](https://github.com/tile-ai/TileOPs/pull/3490), [`#3494`](https://github.com/tile-ai/TileOPs/pull/3494), [`#3497`](https://github.com/tile-ai/TileOPs/pull/3497), [`#3498`](https://github.com/tile-ai/TileOPs/pull/3498), [`#3505`](https://github.com/tile-ai/TileOPs/pull/3505), [`#3512`](https://github.com/tile-ai/TileOPs/pull/3512), [`#3514`](https://github.com/tile-ai/TileOPs/pull/3514), [`#3516`](https://github.com/tile-ai/TileOPs/pull/3516), [`#3517`](https://github.com/tile-ai/TileOPs/pull/3517), [`#3519`](https://github.com/tile-ai/TileOPs/pull/3519), [`#3538`](https://github.com/tile-ai/TileOPs/pull/3538)
+- **华为 `CANN`（5）**：[`catlass#2481`](https://gitcode.com/cann/catlass/pull/2481), [`ops-cv#4097`](https://gitcode.com/cann/ops-cv/pull/4097), [`cann-local-lm#397`](https://gitcode.com/cann/cann-local-lm/pull/397), [`ops-nn#21691`](https://gitcode.com/cann/ops-nn/pull/21691), [`cannbot-knowledge#420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)
+- **智源 `FlagOS`（4）**：[`FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514), [`#515`](https://github.com/flagos-ai/FlagGems-sglang/pull/515), [`FlagMega#42`](https://github.com/flagos-ai/FlagMega/pull/42), [`#43`](https://github.com/flagos-ai/FlagMega/pull/43)
+- **`DeepSeek` / `PyTorch` / `FLA` / `QwenLM` / `verl`（6）**：[`deepseek-ai/3FS#554`](https://github.com/deepseek-ai/3FS/pull/554), [`pytorch/torchtitan#7019`](https://github.com/pytorch/torchtitan/pull/7019), [`#7020`](https://github.com/pytorch/torchtitan/pull/7020), [`fla#2365`](https://github.com/fla-org/flash-linear-attention/pull/2365), [`QwenLM/FlashQLA#76`](https://github.com/QwenLM/FlashQLA/pull/76), [`verl#9526`](https://github.com/verl-project/verl/pull/9526)
 
 </details>
 
 ---
 
-#### 02 · 跨芯片底层算子：从英伟达全球榜首到国产卡裸金属突破
+#### 竞赛与预训练实验
 
-- **不挑芯片，只认硬件物理**：用同一套多智能体闭环，先在英伟达四代 GPU 公开赛拿下 **GPU MODE 峰值 `16/32` 全球榜首**，再把方法直接搬到国产芯片战场——几天内带 AI 军团打上 **华为昇腾 S10 算子大赛全国 `#31`（`400.28` 分）**。
-- **挖到官方库没挖透的底层潜能**：在昇腾 910C 上重写底层矩阵与 256 专家 MoE 融合核（核心场景达官方库 **`6.40×`**，硬件计数器确认零 CPU 回退，带动 35B 整网实测净提速 **`+16.5%`**）；在 910B4 上用双流调度 **`75/75`** 完胜官方原生融合路径，定位出硬件融合的固定发射开销；在沐曦 C550 与 AMD 显卡上同样靠贴近片上缓存与数值稳定性重写，分别打出 **`10.27×`** 提速与 **`45×`** 误差压降。
-
----
-
-#### 03 · 国产芯片极限推理：单卡装大模型、老卡跑出新卡速度
-
-<p align="center">
-  <img src="assets/domestic_chip_inference_v2.png" alt="国产芯片极限推理实测总览" width="100%" />
-</p>
-
-- **榨干单卡显存与吞吐**：在 64 GB 沐曦 C550 单卡上塞进原版需要 105 GB 的 Qwen4-35B，16 路并发纯解码 **`480.8 tok/s`**（含首字端到端 **`285.3 tok/s`**），立省一半硬件；在单卡昇腾 910C 上自研双开源引擎 [`qwen4-35b-a3b-ascend`](https://github.com/zabr1314/qwen4-35b-a3b-ascend)（`3,222.5 tok/s`）与 [`ascend-spec-gdn`](https://github.com/zabr1314/ascend-spec-gdn)（`196.4 tok/s`，配套发布 [ModelScope](https://modelscope.cn/models/zabr1314/Qwen3.5-9B-W8A8-Dynamic-Ascend) / [Hugging Face](https://huggingface.co/zabr/Qwen3.5-9B-W8A8-Dynamic-Ascend) 量化权重），并同步跑通 `SenseNova-Loop-9B` 与 `Inkling-2-Mini`。
-- **救活存量老算力**：在不升级旧软件底座的 8×昇腾 910B3 上跑 220B 大模型，仅用 **4 卡**就在 JSON 与数学单流场景反超公开 8 卡标杆（**`+14.5% / +11.6%`**），8 卡同配置高并发翻倍（**`2.00×`**），多副本稳态吞吐达 **`1,317 tok/s`**。
+- **GPU MODE PMPP v3 全球公开赛**：横跨英伟达 H100 / A100 / B200 / L4 四代 GPU，8 道底层 CUDA 算子题公私集 `32/32` 全通过、峰值 `16/32` 榜首（含 H100 `conv2d_v3` 与 A100 `histogram_v3`），归档于 [`gpumode-ai-kernels`](https://github.com/zabr1314/gpumode-ai-kernels)。
+- **华为昇腾 S10 算子挑战赛**：**`400+` 分（5/5 题全过隐藏测例、全 5 题百强、4 题前 45）**。
+- **预训练优化器研究（[`DualPolarMuon`](https://github.com/zabr1314/DualPolarMuon) & [`PolarNPU-Ascend`](https://github.com/zabr1314/PolarNPU-Ascend)）**：128 组 A100 实验提出 3 行 `PreSNR` 与零 `eigh` `EMA-VocabMuon`（1.334B MoE PPL 降 `5.15`、400M Dense 降 `6.45`），并完成华为昇腾 910C 裸金属 Ascend C Cube 后端与 `FineWeb10B` 实测闭环。
+- **开源预训练竞速（[`modded-nanogpt#429`](https://github.com/KellerJordan/modded-nanogpt/pull/429)）**：Track 3 上 16 组 H100 随机种子跑出 `2,275` 步达标（`val_ema = 3.2789 < 3.28`，`p = 0.00374`，较基线少 `415` 步）。
 
 ---
 
-#### 04 · 33 笔顶流开源主线合入
+#### 想法与开放方向
 
-已向 **DeepSeek、Meta PyTorch、华为 CANN（含新一代 Ascend 950 双代真机）、阿里 QwenLM、字节 verl、智源 FlagOS、`tile-ai`、`fla-org`** 等一线开源项目合入 **`33` 笔**主线代码，覆盖分布式存储、大模型训练框架、跨芯片算子库与编译器底层修复。
-
-<details>
-<summary>展开查看：全部 33 笔主线合入完整链接</summary>
-
-- **DeepSeek（1）**：[`3FS#554`](https://github.com/deepseek-ai/3FS/pull/554)
-- **华为 CANN（5）**：[`catlass!2481`](https://gitcode.com/cann/catlass/pull/2481), [`ops-cv!4097`](https://gitcode.com/cann/ops-cv/pull/4097), [`cann-local-lm!397`](https://gitcode.com/cann/cann-local-lm/pull/397), [`ops-nn!21691`](https://gitcode.com/cann/ops-nn/pull/21691), [`cannbot-knowledge!420`](https://gitcode.com/cann/cannbot-knowledge/pull/420)
-- **tile-ai（18）**：`TileFoundry`（[`#439`](https://github.com/tile-ai/TileFoundry/pull/439), [`#440`](https://github.com/tile-ai/TileFoundry/pull/440), [`#445`](https://github.com/tile-ai/TileFoundry/pull/445), [`#449`](https://github.com/tile-ai/TileFoundry/pull/449), [`#469`](https://github.com/tile-ai/TileFoundry/pull/469)）· `TileOPs`（[`#3486`](https://github.com/tile-ai/TileOPs/pull/3486), [`#3488`](https://github.com/tile-ai/TileOPs/pull/3488), [`#3490`](https://github.com/tile-ai/TileOPs/pull/3490), [`#3494`](https://github.com/tile-ai/TileOPs/pull/3494), [`#3497`](https://github.com/tile-ai/TileOPs/pull/3497), [`#3498`](https://github.com/tile-ai/TileOPs/pull/3498), [`#3505`](https://github.com/tile-ai/TileOPs/pull/3505), [`#3512`](https://github.com/tile-ai/TileOPs/pull/3512), [`#3514`](https://github.com/tile-ai/TileOPs/pull/3514), [`#3516`](https://github.com/tile-ai/TileOPs/pull/3516), [`#3517`](https://github.com/tile-ai/TileOPs/pull/3517), [`#3519`](https://github.com/tile-ai/TileOPs/pull/3519), [`#3538`](https://github.com/tile-ai/TileOPs/pull/3538)）
-- **智源 FlagOS（4）**：[`FlagGems-sglang#514`](https://github.com/flagos-ai/FlagGems-sglang/pull/514), [`#515`](https://github.com/flagos-ai/FlagGems-sglang/pull/515), [`FlagMega#42`](https://github.com/flagos-ai/FlagMega/pull/42), [`#43`](https://github.com/flagos-ai/FlagMega/pull/43)
-- **PyTorch / FLA / QwenLM / verl（5）**：[`torchtitan#7019`](https://github.com/pytorch/torchtitan/pull/7019), [`#7020`](https://github.com/pytorch/torchtitan/pull/7020), [`fla#2365`](https://github.com/fla-org/flash-linear-attention/pull/2365), [`FlashQLA#76`](https://github.com/QwenLM/FlashQLA/pull/76), [`verl#9526`](https://github.com/verl-project/verl/pull/9526)
-
-</details>
+- **长期探索**：将多 Agent 协作与真机冷缓存防作弊验证打进底层系统工程（AI-for-Systems），探索下一代软硬协同计算基础设施的工程范式。
+- **现实问题**：补齐国产算力生态在前沿新架构适配、底层算子、预训练优化器与诊断工具链上的断层。
+- **开放合作**：不设固定形式——无论是基础模型与系统核心团队的深度合作、国产卡推理/训练加速落地，还是测试算力共建与同频伙伴共创，欢迎直接邮件或微信交流。
 
 ---
 
-### 文章与联系
+#### 主页、笔记与联系
 
-- **技术笔记**：知乎（[国产算力实战](https://zhuanlan.zhihu.com/p/2120897335303722016) · [昇腾 910B4 深挖](https://zhuanlan.zhihu.com/p/2119447427690280279)）· 昇腾社区（[Qwen4-35B 推理](https://www.hiascend.com/developer/blog/details/02241233825475487248) · [Qwen3.5-9B 量化](https://www.hiascend.com/developer/blog/details/02242233900818075277)）· [稀土掘金](https://juejin.cn/post/7723180993548779556)
-- **直接交流**：[`yulin@yuyuanaigc.com`](mailto:yulin@yuyuanaigc.com) · 微信 `Relieved__Nostalgia` · X [@Gprofessor516](https://x.com/Gprofessor516)
+- 邮箱：`yulin@yuyuanaigc.com` · 微信：`Relieved__Nostalgia` · X：[@Gprofessor516](https://x.com/Gprofessor516)
+- 模型与社区：[Hugging Face (`zabr`)](https://huggingface.co/zabr) · [魔搭 ModelScope (`zabr1314`)](https://modelscope.cn/profile/zabr1314) · [GitCode](https://gitcode.com/gcw_jEmkCup3/ascend-kernel-forge)
+- 近期技术长文：[1×910C 1M 实测（X）](https://x.com/Gprofessor516/status/2138832456690401563) · [PolarNPU-Ascend（X）](https://x.com/Gprofessor516/status/2138843245136556083) · [掘金（1M / PolarNPU）](https://juejin.cn/spost/7725336615183286307) · [CSDN](https://blog.csdn.net/zabr1314/article/details/173373510) · [昇腾社区（npu-truth）](https://www.hiascend.com/developer/blog/details/02242234159069892420) · [昇腾社区（PolarNPU）](https://www.hiascend.com/developer/blog/details/02240234160199341428) · [昇腾社区（Qwen3.5-9B 量化）](https://www.hiascend.com/developer/blog/details/02242233900818075277) · [知乎](https://zhuanlan.zhihu.com/p/2120897335303722016)
